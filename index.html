@@ -154,6 +154,60 @@
             <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="btn-amber btn-hack">📂 Abrir Expediente Clínico (Notion)</a>
             <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" class="btn-hack" style="...">🐦 Leer Hilo en X</a>
         </div>
+        <!-- ========================================== -->
+<!-- MAPA DEL MUNDO Y PROGRESO DEL AUDITOR     -->
+<!-- ========================================== -->
+
+<!-- Barra de Sellos -->
+<div style="margin-top: 40px; text-align: center; border: 1px dashed #00ff41; padding: 15px; background: rgba(0,255,65,0.05);">
+    <p style="color: #00e5ff; font-size: 0.9rem; margin-bottom: 10px;">> PROGRESO DE LA MISIÓN (Auditor Nivel 1)</p>
+    <div style="display: flex; justify-content: center; gap: 20px; font-size: 1.5rem;">
+        <span id="sello-lab" title="Laboratorio" style="opacity: 0.3; filter: grayscale(100%); cursor: help;">🧪</span>
+        <span id="sello-guia" title="Guía Metodológica" style="opacity: 0.3; filter: grayscale(100%); cursor: help;">📊</span>
+        <span id="sello-audio" title="Microaudio" style="opacity: 0.3; filter: grayscale(100%); cursor: help;">🎧</span>
+        <span id="sello-notion" title="Expediente Clínico" style="opacity: 0.3; filter: grayscale(100%); cursor: help;">📂</span>
+    </div>
+</div>
+
+<!-- Mapa del Mundo (Esquema) -->
+<div class="mapa-mundo" style="margin-top: 40px; padding: 20px; border: 1px solid #333; background: #000; position: relative;">
+    <h3 style="text-align: center; color: #fff; margin-bottom: 20px; font-family: 'Orbitron', sans-serif; letter-spacing: 2px;">> ARQUITECTURA DEL ECOSISTEMA</h3>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+        <!-- Arriba Izquierda -->
+        <div style="border: 1px dashed #00e5ff; padding: 10px; border-radius: 5px;">
+            <p style="color: #00e5ff; font-size: 0.8rem; margin: 0;">PIEZA 01 / CÓDIGO</p>
+            <p style="color: #fff; font-size: 0.9rem; margin: 5px 0 0 0;">Laboratorio Web</p>
+        </div>
+        
+        <!-- Arriba Derecha -->
+        <div style="border: 1px dashed #00e5ff; padding: 10px; border-radius: 5px;">
+            <p style="color: #00e5ff; font-size: 0.8rem; margin: 0;">PIEZA 02 / VISUAL</p>
+            <p style="color: #fff; font-size: 0.9rem; margin: 5px 0 0 0;">Infografía (Canva)</p>
+        </div>
+    </div>
+
+    <!-- Centro -->
+    <div style="text-align: center; margin: 20px 0;">
+        <div style="display: inline-block; border: 2px solid #00ff41; border-radius: 50%; width: 120px; height: 120px; line-height: 120px; color: #00ff41; box-shadow: 0 0 15px #00ff41; background: rgba(0,255,65,0.1); font-weight: bold;">
+            EL DATO<br><span style="font-size: 0.7rem;">(70% Internet)</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+        <!-- Abajo Izquierda -->
+        <div style="border: 1px dashed #ffb000; padding: 10px; border-radius: 5px;">
+            <p style="color: #ffb000; font-size: 0.8rem; margin: 0;">PIEZA 03 / DOCUMENTAL</p>
+            <p style="color: #fff; font-size: 0.9rem; margin: 5px 0 0 0;">Expediente (Notion)</p>
+        </div>
+        
+        <!-- Abajo Derecha -->
+        <div style="border: 1px dashed #ffb000; padding: 10px; border-radius: 5px;">
+            <p style="color: #ffb000; font-size: 0.8rem; margin: 0;">PIEZA 04 / SONORO</p>
+            <p style="color: #fff; font-size: 0.9rem; margin: 5px 0 0 0;">Microaudio (SoundCloud)</p>
+        </div>
+    </div>
+</div>
     </div>
 
     <script>
@@ -181,6 +235,31 @@
     }
         }
         setTimeout(typeWriter, 500);
+        // Lógica para iluminar los Sellos de Auditoría
+document.addEventListener('DOMContentLoaded', () => {
+    // Revisar si el usuario ya tiene los sellos guardados
+    if (localStorage.getItem('sello_laboratorio') === 'true') {
+        document.getElementById('sello-lab').style.opacity = '1';
+        document.getElementById('sello-lab').style.filter = 'none';
+        document.getElementById('sello-lab').style.textShadow = '0 0 10px #00ff41';
+    }
+    if (localStorage.getItem('sello_guia') === 'true') {
+        document.getElementById('sello-guia').style.opacity = '1';
+        document.getElementById('sello-guia').style.filter = 'none';
+        document.getElementById('sello-guia').style.textShadow = '0 0 10px #00e5ff';
+    }
+    if (localStorage.getItem('sello_audio') === 'true') {
+        document.getElementById('sello-audio').style.opacity = '1';
+        document.getElementById('sello-audio').style.filter = 'none';
+        document.getElementById('sello-audio').style.textShadow = '0 0 10px #ffb000';
+    }
+    // Si en Notion o en archivo.html guardas un sello_notion, se iluminará aquí
+    if (localStorage.getItem('sello_notion') === 'true') {
+        document.getElementById('sello-notion').style.opacity = '1';
+        document.getElementById('sello-notion').style.filter = 'none';
+        document.getElementById('sello-notion').style.textShadow = '0 0 10px #ffb000';
+    }
+});
     </script>
 </body>
 </html>
