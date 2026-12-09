@@ -218,6 +218,35 @@
         console.warn("localStorage no está disponible.");
       }
     });
+    // Lógica para el botón "Mostrar explicación"
+const form = document.getElementById('case-form');
+if (form) {
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Evita que la página se recargue
+        
+        const feedback = document.getElementById('case-feedback');
+        const note = document.getElementById('case-note');
+        const seleccion = document.querySelector('input[name="answer"]:checked');
+
+        if (!seleccion) {
+            feedback.textContent = "> ERROR: Debes seleccionar una opción antes de continuar.";
+            feedback.style.color = "var(--red)";
+            return;
+        }
+
+        if (seleccion.value === 'accurate') {
+            feedback.textContent = "> ANÁLISIS CORRECTO. Abriendo nota metodológica...";
+            feedback.style.color = "var(--green)";
+        } else {
+            feedback.textContent = "> ADVERTENCIA: Has caído en una interpretación común. Revisa la nota metodológica para entender por qué.";
+            feedback.style.color = "var(--amber)";
+        }
+
+        // Mostrar la nota metodológica y hacer scroll hacia ella
+        note.hidden = false;
+        note.scrollIntoView({ behavior: 'smooth' });
+    });
+              }
   </script>
 </body>
 </html>
