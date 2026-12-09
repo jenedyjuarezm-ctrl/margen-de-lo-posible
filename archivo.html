@@ -1,252 +1,421 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050505">
-  <title>Expediente de lectura — El Margen de lo Posible</title>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #050505;
-      --green: #00ff41;
-      --cyan: #00e5ff;
-      --amber: #ffb000;
-      --red: #ff3333;
-      --font-mono: 'Share Tech Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg);
-      color: var(--green);
-      font-family: var(--font-mono);
-      line-height: 1.6;
-      background-image: 
-          linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
-      background-size: 30px 30px;
-    }
-    /* Efecto de líneas de escaneo */
-    .scanlines {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
-      background-size: 100% 4px; pointer-events: none; z-index: 9999; opacity: 0.5;
-    }
-    
-    /* Header */
-    header.top {
-      background: #111; border-bottom: 1px solid #333; padding: 15px 20px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .brand { color: #fff; text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
-    .brand b { color: var(--green); font-size: 1.5rem; text-shadow: 0 0 10px var(--green); }
-    nav a { color: var(--cyan); text-decoration: none; margin-left: 15px; font-size: 0.9rem; }
-    nav a:hover { text-shadow: 0 0 8px var(--cyan); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Margen de lo Posible | Data Stream Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+            --blue: #4fc3f7;
+            --gold: #ffb74d;
+            --green: #81c784;
+            --pink: #f48fb1;
+            --purple: #ce93d8;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-display: 'Orbitron', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
 
-    /* Main Container */
-    main.guide-shell { max-width: 800px; margin: 40px auto; padding: 20px; }
-    
-    .kicker { color: var(--amber); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
-    h1 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 30px; text-shadow: 0 0 5px var(--green); }
-    
-    /* Claim Box */
-    .claim { background: rgba(255, 176, 0, 0.1); border-left: 4px solid var(--amber); padding: 20px; margin-bottom: 30px; }
-    .piece-num { color: var(--amber); font-size: 0.8rem; margin-bottom: 10px; }
-    blockquote { font-size: 1.2rem; color: #fff; font-style: italic; }
+        /* --- HEADER --- */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 24px; border-bottom: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.9); backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+        .brand { font-family: var(--font-display); font-size: 1.1rem; color: #fff; font-weight: 700; letter-spacing: 1px; }
+        .brand span { color: var(--blue); }
+        .status { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--green); }
+        .blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
 
-    /* Formulario */
-    fieldset { border: 1px dashed var(--cyan); padding: 20px; margin-bottom: 20px; }
-    legend { color: var(--cyan); padding: 0 10px; }
-    label { display: block; margin-bottom: 15px; color: #ccc; cursor: pointer; }
-    input[type="radio"] { accent-color: var(--green); margin-right: 10px; transform: scale(1.2); }
-    
-    .button {
-      background: transparent; color: var(--green); border: 1px solid var(--green);
-      padding: 10px 20px; font-family: var(--font-mono); cursor: pointer;
-      text-transform: uppercase; transition: all 0.3s; text-decoration: none; display: inline-block;
-    }
-    .button:hover { background: var(--green); color: var(--bg); box-shadow: 0 0 15px var(--green); }
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard {
+            flex: 1; display: grid; grid-template-columns: 280px 1fr 280px;
+            grid-template-rows: 1fr auto 1fr;
+            gap: 20px; padding: 20px 30px; position: relative; z-index: 5;
+            overflow: hidden;
+        }
 
-    /* Nota metodológica (oculta al inicio) */
-    .analysis { margin-top: 30px; border-top: 1px dashed #333; padding-top: 20px; }
-    .analysis h2, .analysis h3 { color: var(--cyan); margin-top: 15px; }
-    .analysis p { color: #aaa; margin-bottom: 10px; }
+        /* --- CENTRAL PANEL (Gráfico + Consola) --- */
+        .center-panel {
+            grid-column: 2; grid-row: 1 / 4;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+            width: 100%;
+            gap: 15px; /* Espacio entre gráfico y consola */
+        }
+        
+        .chart-header {
+            text-align: center;
+            width: 100%;
+        }
+        .chart-title {
+            font-family: var(--font-display); color: #fff; font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .chart-subtitle { font-size: 0.75rem; color: var(--blue); letter-spacing: 1px; }
 
-    /* Zona Secreta */
-    #zona-secreta {
-      display: none; border: 2px dashed var(--green); padding: 30px; 
-      text-align: center; margin-top: 40px; background: rgba(0, 255, 65, 0.05);
-      box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
-    }
-    #zona-secreta h2 { color: var(--green); text-shadow: 0 0 10px var(--green); margin-bottom: 15px; }
-    #zona-secreta p { color: #fff; margin-bottom: 10px; }
+        /* Gráfico */
+        .chart-container {
+            width: 100%; max-width: 700px; height: 220px;
+            display: flex; align-items: flex-end; justify-content: space-around;
+            border-bottom: 2px solid var(--border); border-left: 2px solid var(--border);
+            padding: 0 10px 25px 10px; position: relative;
+        }
+        
+        .bar-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; max-width: 45px; height: 100%; justify-content: flex-end;
+            position: relative;
+        }
 
-    /* Botones de acción final */
-    .actions { display: flex; gap: 15px; margin-top: 40px; flex-wrap: wrap; }
-    footer { text-align: center; margin-top: 50px; padding: 20px; border-top: 1px solid #333; }
-    footer a { color: var(--amber); text-decoration: none; }
-  </style>
+        .bar {
+            width: 100%; background: var(--panel); border: 1px solid var(--border);
+            transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+            position: relative; cursor: crosshair;
+            height: 0%; 
+        }
+        .bar:hover { background: rgba(79, 195, 247, 0.3); border-color: var(--blue); box-shadow: 0 0 15px rgba(79, 195, 247, 0.5); }
+        
+        /* Años en Horizontal */
+        .bar-year {
+            position: absolute; bottom: -20px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem; color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            font-size: 0.75rem; color: var(--blue); font-weight: bold;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .bar:hover .bar-value { opacity: 1; }
+        .bar.highlight { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 20px var(--blue); }
+
+        /* --- CONSOLA DE ANÁLISIS (Terminal) --- */
+        .terminal-console {
+            width: 100%; max-width: 700px; height: 160px;
+            background: #000; border: 1px solid var(--border); border-radius: 4px;
+            padding: 10px; overflow-y: auto; font-size: 0.75rem; line-height: 1.5;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; gap: 5px;
+            /* Ocultar scrollbar para estética limpia */
+            scrollbar-width: none; 
+        }
+        .terminal-console::-webkit-scrollbar { display: none; }
+
+        .log-line { color: var(--text); opacity: 0; animation: fadeIn 0.3s forwards; }
+        .log-line .prompt { color: var(--green); }
+        .log-line .info { color: var(--text-muted); }
+        .log-line .warning { color: var(--gold); font-weight: bold; }
+        .log-line .error { color: #ef5350; font-weight: bold; }
+        .log-line .highlight { color: var(--blue); }
+        .log-line .cursor { color: var(--green); animation: blink 1s step-end infinite; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* --- NODOS (PIEZAS) --- */
+        .node {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            padding: 15px; text-decoration: none; color: var(--text);
+            transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;
+        }
+        .node:hover { transform: translateY(-3px); border-color: currentColor; box-shadow: 0 10px 20px rgba(0,0,0,0.5), 0 0 10px currentColor; z-index: 20; }
+        
+        .node-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .node-title { font-family: var(--font-display); font-size: 0.95rem; color: #fff; margin-bottom: 5px; }
+        .node-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; }
+        .tag { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; }
+
+        /* Posicionamiento de nodos */
+        .node-lab { grid-column: 1; grid-row: 1; color: var(--green); align-self: start; }
+        .node-guia { grid-column: 3; grid-row: 1; color: var(--gold); align-self: start; }
+        .node-exp { grid-column: 1; grid-row: 3; color: var(--pink); align-self: end; }
+        .node-audio { grid-column: 3; grid-row: 3; color: var(--purple); align-self: end; }
+
+        /* --- CONEXIONES SVG --- */
+        .connections { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .conn-line { stroke-dasharray: 5 5; stroke-width: 1.5; animation: dash 30s linear infinite; }
+        @keyframes dash { to { stroke-dashoffset: -1000; } }
+
+        /* --- TICKER DE DATOS --- */
+        .ticker-wrap {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 30px;
+            background: #000; border-top: 1px solid var(--border); overflow: hidden;
+            display: flex; align-items: center;
+        }
+        .ticker {
+            display: flex; white-space: nowrap; animation: ticker 25s linear infinite;
+            font-size: 0.7rem; color: var(--green);
+        }
+        .ticker span { margin: 0 15px; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1000px) {
+            .dashboard { display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+            .chart-container { height: 180px; }
+            .terminal-console { height: 200px; }
+            .node { margin-bottom: 10px; }
+            body { height: auto; overflow: auto; }
+            .ticker-wrap { position: fixed; }
+            .bar-year { font-size: 0.55rem; bottom: -18px; }
+        }
+    </style>
 </head>
 <body>
-  <div class="scanlines"></div>
-  
-  <a class="skip-link" href="#contenido" style="position:absolute; left:-9999px;">Saltar al contenido</a>
 
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="Ir a la portada">
-      <b>M.</b>
-      <span>EL MARGEN<br><small>DE LO POSIBLE</small></span>
-    </a>
-    <nav aria-label="Piezas del proyecto">
-      <a href="index.html">Portada</a>
-      <a href="laboratorio.html">Laboratorio</a>
-      <a href="guia.html">Guía</a>
-    </nav>
-  </header>
+    <header class="top-bar">
+        <div class="brand">M. <span>DATA MONITOR</span></div>
+        <div class="status">
+            <span>CONEXIÓN ESTABLECIDA</span> <span class="blink">_</span>
+        </div>
+    </header>
 
-  <main id="contenido" class="guide-shell">
-    <p class="kicker">PIEZA 03 / DOSSIER</p>
-    <h1>> EXPEDIENTE DE LECTURA</h1>
+    <main class="dashboard" id="dashboard">
+        <svg class="connections" id="svg-conn"></svg>
 
-    <article class="claim">
-      <p class="piece-num">> AFIRMACIÓN DE EJEMPLO</p>
-      <blockquote>
-        “En 2024, 70,0 % de la población de Cuba usó Internet.”
-      </blockquote>
-    </article>
+        <!-- Piezas (Nodos) -->
+        <a href="laboratorio.html" class="node node-lab">
+            <div class="node-header"><span>PIEZA 01</span><span class="tag">CÓDIGO</span></div>
+            <div class="node-title">Laboratorio Web</div>
+            <div class="node-desc">Experimenta con los supuestos. Cambia la métrica y descubre los límites.</div>
+        </a>
 
-    <section class="context" aria-labelledby="decision-title">
-      <h2 id="decision-title">> ¿Qué conclusión está mejor respaldada?</h2>
+        <a href="https://www.canva.com/M/MAHc0gu7jpE?ui=eyJBIjp7IkEiOiJGIiwiQiI6ImV5SkJJam9pWTI5dFltbHVaV1JmWVd4c1gzQnliMnBsWTNSeklpd2lRaUk2ZTMwc0lrTWlPaUpFSWl3aVJpSTZabUZzYzJWOSJ9fQ" target="_blank" class="node node-guia">
+            <div class="node-header"><span>PIEZA 02</span><span class="tag">VISUAL</span></div>
+            <div class="node-title">Infografía (Canva)</div>
+            <div class="node-desc">El Árbol de la Duda. Las cinco preguntas para diseccionar un dato.</div>
+        </a>
 
-      <form id="case-form">
-        <fieldset>
-          <legend>Selecciona una opción antes de abrir la explicación</legend>
+        <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="node node-exp">
+            <div class="node-header"><span>PIEZA 03</span><span class="tag">DOCUMENTAL</span></div>
+            <div class="node-title">Expediente (Notion)</div>
+            <div class="node-desc">El análisis profundo. Fuentes, cálculo, interpretación y límites.</div>
+        </a>
 
-          <label>
-            <input type="radio" name="answer" value="quality">
-            La conexión de Internet en Cuba era buena y rápida.
-          </label>
+        <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" class="node node-audio">
+            <div class="node-header"><span>PIEZA 04</span><span class="tag">SOCIAL</span></div>
+            <div class="node-title">Hilo en X</div>
+            <div class="node-desc">La discusión social. El caso práctico de auditoría en tiempo real.</div>
+        </a>
 
-          <label>
-            <input type="radio" name="answer" value="cause">
-            Una política produjo el aumento entre 2023 y 2024.
-          </label>
+        <!-- Panel Central -->
+        <div class="center-panel" id="center-panel">
+            <div class="chart-header">
+                <div class="chart-title">FLUJO DE DATOS: ACCESO A INTERNET</div>
+                <div class="chart-subtitle">> REPÚBLICA DE CUBA (2012 - 2024)</div>
+            </div>
+            
+            <div class="chart-container" id="chart"></div>
+            
+            <!-- Consola de Análisis -->
+            <div class="terminal-console" id="console">
+                <div class="log-line"><span class="prompt">root@auditor:~#</span> ./analyze_data.sh --source=worldbank --country=CU</div>
+            </div>
+        </div>
+    </main>
 
-          <label>
-            <input type="radio" name="answer" value="accurate">
-            La instantánea de trabajo informa un valor agregado de uso de Internet
-            para Cuba en 2024, sin medir calidad ni velocidad.
-          </label>
+    <!-- Ticker de datos -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span>FUENTE: BANCO MUNDIAL / UIT</span> <span>|</span>
+            <span>INDICADOR: IT.NET.USER.ZS</span> <span>|</span>
+            <span>ADVERTENCIA: LOS DATOS MIDEN ACCESO, NO CALIDAD NI VELOCIDAD</span> <span>|</span>
+            <span>DIFERENCIA 2023-2024: +0.9 PUNTOS PORCENTUALES</span> <span>|</span>
+            <!-- Bucle -->
+            <span>FUENTE: BANCO MUNDIAL / UIT</span> <span>|</span>
+            <span>INDICADOR: IT.NET.USER.ZS</span> <span>|</span>
+            <span>ADVERTENCIA: LOS DATOS MIDEN ACCESO, NO CALIDAD NI VELOCIDAD</span> <span>|</span>
+            <span>DIFERENCIA 2023-2024: +0.9 PUNTOS PORCENTUALES</span> <span>|</span>
+        </div>
+    </div>
 
-          <button class="button" type="submit">Mostrar explicación</button>
-        </fieldset>
-      </form>
+    <script>
+        // DATOS REALES + TEXTOS DE ANÁLISIS
+        const dataCuba = [
+            { year: 2012, val: 21.2, log: "Iniciando análisis. Año base 2012. Penetración baja.", type: "info" },
+            { year: 2014, val: 29.1, log: "Crecimiento moderado. Expansión de salas de navegación.", type: "info" },
+            { year: 2015, val: 37.3, log: "Aumento significativo. Contexto: apertura de redes 3G.", type: "highlight" },
+            { year: 2018, val: 62.7, log: "Salto drástico. Despliegue masivo de datos móviles (4G).", type: "highlight" },
+            { year: 2020, val: 71.1, log: "Pico histórico. Pandemia fuerza digitalización forzada.", type: "highlight" },
+            { year: 2021, val: 67.6, log: "¡ALERTA DE REGRESIÓN! Caída de 3.5 puntos. ¿Por qué?", type: "warning" },
+            { year: 2022, val: 67.9, log: "Estancamiento. Posible saturación de infraestructura o crisis.", type: "warning" },
+            { year: 2023, val: 69.6, log: "Ligera recuperación. El margen de error no se puede calcular.", type: "info" },
+            { year: 2024, val: 70.5, log: "Dato actual: 70.5%. Pero ojo...", type: "highlight" }
+        ];
 
-      <p id="case-feedback" role="status" aria-live="polite" style="color: var(--amber); margin-top: 15px;"></p>
+        // CONCLUSIÓN FINAL
+        const finalLog = { 
+            text: "VEREDICTO DEL AUDITOR: El 70.5% es solo un número. No mide si la conexión es rápida, si es asequible o si la gente la usa para trabajar. Mide 'haber tocado internet'. La foto vs. la película.", 
+            type: "error" 
+        };
 
-      <section id="case-note" class="analysis" aria-labelledby="note-title" hidden>
-        <h2 id="note-title">> Nota metodológica</h2>
+        const chart = document.getElementById('chart');
+        const consoleEl = document.getElementById('console');
+        const maxVal = 80;
 
-        <h3>Dato observado</h3>
-        <p>
-          La instantánea de trabajo registra 69,2 % en 2023 y 70,0 % en 2024.
-          Antes de publicarse como confirmado, ambos valores deben verificarse
-          contra la fuente oficial.
-        </p>
+        // 1. GENERADOR DE FLUJO DE DATOS
+        function* streamData() {
+            for (let i = 0; i < dataCuba.length; i++) {
+                const d = dataCuba[i];
+                
+                // Crear barra
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bar-wrapper';
 
-        <h3>Cálculo</h3>
-        <p>70,0 − 69,2 = +0,8 puntos porcentuales.</p>
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                
+                const yearLabel = document.createElement('div');
+                yearLabel.className = 'bar-year';
+                yearLabel.textContent = d.year;
+                
+                const valueLabel = document.createElement('div');
+                valueLabel.className = 'bar-value';
+                valueLabel.textContent = d.val + '%';
 
-        <h3>Interpretación</h3>
-        <p>
-          Esa operación describe una diferencia numérica. No demuestra una
-          tendencia larga, no identifica una causa y no permite hablar de calidad,
-          velocidad, precio o uso diario.
-        </p>
+                bar.appendChild(valueLabel);
+                wrapper.appendChild(bar);
+                wrapper.appendChild(yearLabel);
+                chart.appendChild(wrapper);
 
-        <h3>Opinión editorial</h3>
-        <p>
-          Comunicar unidad, territorio y periodo reduce interpretaciones indebidas.
-        </p>
+                const heightPercent = (d.val / maxVal) * 100;
+                
+                // Animar barra y escribir log
+                setTimeout(() => {
+                    bar.style.height = heightPercent + '%';
+                    if (d.year === 2024) bar.classList.add('highlight');
+                }, 50);
 
-        <h3>Límite</h3>
-        <p>
-          La serie es agregada, no ofrece registros individuales y puede ser revisada
-          por el publicador. Dos años no son suficientes para estimar una tendencia
-          ni calcular incertidumbre con este proyecto.
-        </p>
+                // Devolver los datos para el paso actual
+                yield d; 
 
-        <p style="color: var(--green);">
-          > El resultado correcto no es un certificado de verdad:
-          solo representa una conclusión compatible con el alcance del indicador.
-        </p>
-      </section>
-    </section>
-
-    <nav class="actions" aria-label="Recorrido posterior">
-      <a class="button" href="laboratorio.html">Volver al laboratorio</a>
-      <a class="button" href="guia.html">Revisar la guía</a>
-      <a class="button" href="data/indicador-internet-cuba.csv" download>
-        Descargar CSV
-      </a>
-    </nav>
-
-    <!-- ZONA SECRETA (METAGAME) -->
-    <section id="zona-secreta" aria-live="polite">
-      <h2>&gt; ACCESO CONCEDIDO AL NIVEL 2</h2>
-      <p>Has demostrado que no te dejas llevar por la primera cifra. Has auditado la fuente, has comprendido los límites de la muestra y has ajustado los supuestos.</p>
-      <p style="font-size: 1.2em; font-weight: bold; color: var(--green);">Eres oficialmente un Auditor de Datos.</p>
-      <p style="font-size: 0.8em; color: #666;">(Este mensaje solo lo ven quienes han completado el recorrido interactivo).</p>
-    </section>
-  </main>
-
-  <footer>
-    <a href="index.html">[ VOLVER A LA PORTADA ]</a>
-  </footer>
-
-  <!-- Script para el metajuego (Nivel 2) -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        const selloLab = localStorage.getItem('sello_laboratorio');
-        const selloGuia = localStorage.getItem('sello_guia');
-
-        if (selloLab === 'true' && selloGuia === 'true') {
-          document.getElementById('zona-secreta').style.display = 'block';
+                // Pausa entre iteraciones (se maneja en el intervalo)
+            }
+            // Al final, devolver el veredicto final
+            yield finalLog;
         }
-      } catch (error) {
-        console.warn("localStorage no está disponible.");
-      }
-    });
-    // Lógica para el botón "Mostrar explicación"
-const form = document.getElementById('case-form');
-if (form) {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault(); // Evita que la página se recargue
+
+        // 2. LÓGICA DE LA CONSOLA (Efecto máquina de escribir)
+        function typeLog(text, type) {
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            
+            const prompt = document.createElement('span');
+            prompt.className = 'prompt';
+            prompt.textContent = '> ';
+
+            const content = document.createElement('span');
+            content.className = type || 'info';
+            
+            line.appendChild(prompt);
+            line.appendChild(content);
+            consoleEl.appendChild(line);
+
+            let i = 0;
+            const typing = setInterval(() => {
+                if (i < text.length) {
+                    content.textContent += text.charAt(i);
+                    i++;
+                    consoleEl.scrollTop = consoleEl.scrollHeight; // Auto-scroll
+                } else {
+                    clearInterval(typing);
+                    // Añadir cursor al final y quitarlo del anterior
+                    document.querySelectorAll('.cursor').forEach(c => c.remove());
+                    const cursor = document.createElement('span');
+                    cursor.className = 'cursor';
+                    cursor.textContent = '█';
+                    line.appendChild(cursor);
+                }
+            }, 20); // Velocidad de escritura
+        }
+
+        // 3. EJECUCIÓN DEL PROGRAMA
+        const generator = streamData();
         
-        const feedback = document.getElementById('case-feedback');
-        const note = document.getElementById('case-note');
-        const seleccion = document.querySelector('input[name="answer"]:checked');
-
-        if (!seleccion) {
-            feedback.textContent = "> ERROR: Debes seleccionar una opción antes de continuar.";
-            feedback.style.color = "var(--red)";
-            return;
+        function processNext() {
+            const result = generator.next();
+            
+            if (result.done) return; // Terminó todo
+            
+            const data = result.value;
+            
+            // Si es el log final, tiene otra estructura
+            if (data.text) {
+                typeLog(data.text, data.type);
+                return;
+            }
+            
+            // Si es un dato normal del gráfico
+            const logText = `${data.year}: ${data.val}% | ${data.log}`;
+            typeLog(logText, data.type);
+            
+            // Programar el siguiente paso (dando tiempo a escribir)
+            setTimeout(processNext, 2500); 
         }
 
-        if (seleccion.value === 'accurate') {
-            feedback.textContent = "> ANÁLISIS CORRECTO. Abriendo nota metodológica...";
-            feedback.style.color = "var(--green)";
-        } else {
-            feedback.textContent = "> ADVERTENCIA: Has caído en una interpretación común. Revisa la nota metodológica para entender por qué.";
-            feedback.style.color = "var(--amber)";
+        // Iniciar el flujo después de cargar
+        setTimeout(processNext, 1000);
+
+        // 4. DIBUJAR CONEXIONES SVG
+        function drawConnections() {
+            const svg = document.getElementById('svg-conn');
+            const dashboard = document.getElementById('dashboard');
+            if(!svg || !dashboard) return;
+            svg.innerHTML = '';
+
+            const rectDash = dashboard.getBoundingClientRect();
+            const centerX = rectDash.width / 2;
+            const centerY = rectDash.height / 2;
+
+            const nodes = document.querySelectorAll('.node');
+            
+            nodes.forEach(node => {
+                const rect = node.getBoundingClientRect();
+                let anchorX = (rect.left + rect.width / 2) - rectDash.left;
+                let anchorY = (rect.top + rect.height / 2) - rectDash.top;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', anchorX);
+                line.setAttribute('y1', anchorY);
+                line.setAttribute('x2', centerX);
+                line.setAttribute('y2', centerY);
+                line.setAttribute('class', 'conn-line');
+
+                if(node.classList.contains('node-lab')) line.style.stroke = 'rgba(129, 199, 132, 0.4)';
+                if(node.classList.contains('node-guia')) line.style.stroke = 'rgba(255, 183, 77, 0.4)';
+                if(node.classList.contains('node-exp')) line.style.stroke = 'rgba(244, 143, 177, 0.4)';
+                if(node.classList.contains('node-audio')) line.style.stroke = 'rgba(206, 147, 216, 0.4)';
+
+                svg.appendChild(line);
+            });
         }
 
-        // Mostrar la nota metodológica y hacer scroll hacia ella
-        note.hidden = false;
-        note.scrollIntoView({ behavior: 'smooth' });
-    });
-              }
-  </script>
+        setTimeout(drawConnections, 500);
+        window.addEventListener('resize', () => setTimeout(drawConnections, 100));
+    </script>
 </body>
 </html>
