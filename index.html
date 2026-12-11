@@ -3,294 +3,419 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Margen de lo Posible | Centro de Auditoría</title>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>El Margen de lo Posible | Data Stream Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #02050a;
-            --grid: rgba(0, 229, 255, 0.05);
-            --green: #00ff41;
-            --cyan: #00e5ff;
-            --amber: #ffb000;
-            --blue: #1DA1F2;
-            --font-mono: 'Share Tech Mono', monospace;
+            --bg: #0d1117;
+            --panel: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+            --blue: #4fc3f7;
+            --gold: #ffb74d;
+            --green: #81c784;
+            --pink: #f48fb1;
+            --purple: #ce93d8;
+            --font-mono: 'JetBrains Mono', monospace;
             --font-display: 'Orbitron', sans-serif;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body {
             background-color: var(--bg);
-            color: var(--green);
+            color: var(--text);
             font-family: var(--font-mono);
             height: 100vh;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             background-image: 
-                linear-gradient(var(--grid) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-            background-size: 40px 40px;
-            background-position: center center;
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
         }
 
-        /* Efecto de Radar / Escaneo */
-        .radar-scan {
-            position: fixed;
-            top: 50%; left: 50%;
-            width: 200vw; height: 200vw;
-            background: conic-gradient(from 0deg, transparent 70%, rgba(0, 229, 255, 0.05) 100%);
-            transform: translate(-50%, -50%);
-            animation: scan 10s linear infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-        @keyframes scan { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
-
-        /* Scanlines clásicas */
-        .scanlines {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.3));
-            background-size: 100% 4px; pointer-events: none; z-index: 9999; opacity: 0.6;
-        }
-
-        /* Barra Superior de Estado */
+        /* --- HEADER --- */
         .top-bar {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 30px; border-bottom: 1px solid rgba(0, 255, 65, 0.2);
-            background: rgba(2, 5, 10, 0.8); backdrop-filter: blur(5px);
+            padding: 12px 24px; border-bottom: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.9); backdrop-filter: blur(8px);
             z-index: 10;
         }
-        .brand { font-family: var(--font-display); font-size: 1.2rem; color: #fff; display: flex; align-items: center; gap: 10px; letter-spacing: 2px;}
-        .brand b { color: var(--green); font-size: 1.5rem; text-shadow: 0 0 10px var(--green); }
-        .status-panel { display: flex; align-items: center; gap: 15px; font-size: 0.85rem; color: var(--cyan); }
+        .brand { font-family: var(--font-display); font-size: 1.1rem; color: #fff; font-weight: 700; letter-spacing: 1px; }
+        .brand span { color: var(--blue); }
+        .status { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--green); }
+        .blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard {
+            flex: 1; display: grid; grid-template-columns: 280px 1fr 280px;
+            grid-template-rows: 1fr auto 1fr;
+            gap: 20px; padding: 20px 30px; position: relative; z-index: 5;
+            overflow: hidden;
+        }
+
+        /* --- CENTRAL PANEL (Gráfico + Consola) --- */
+        .center-panel {
+            grid-column: 2; grid-row: 1 / 4;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+            width: 100%;
+            gap: 15px; /* Espacio entre gráfico y consola */
+        }
         
-        /* Sellos de Progreso */
-        .seals-container { display: flex; gap: 10px; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(0, 229, 255, 0.3); }
-        .seal { font-size: 1.2rem; filter: grayscale(100%); opacity: 0.3; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .seal.active { filter: none; opacity: 1; text-shadow: 0 0 10px currentColor; transform: scale(1.2); }
+        .chart-header {
+            text-align: center;
+            width: 100%;
+        }
+        .chart-title {
+            font-family: var(--font-display); color: #fff; font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .chart-subtitle { font-size: 0.75rem; color: var(--blue); letter-spacing: 1px; }
 
-        /* Área Principal (El Mapa) */
-        .map-container {
-            flex: 1; position: relative;
-            display: flex; justify-content: center; align-items: center;
-            z-index: 5;
+        /* Gráfico */
+        .chart-container {
+            width: 100%; max-width: 700px; height: 220px;
+            display: flex; align-items: flex-end; justify-content: space-around;
+            border-bottom: 2px solid var(--border); border-left: 2px solid var(--border);
+            padding: 0 10px 25px 10px; position: relative;
+        }
+        
+        .bar-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; max-width: 45px; height: 100%; justify-content: flex-end;
+            position: relative;
         }
 
-        /* El SVG que dibuja las líneas láser */
-        .network-svg {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 1;
+        .bar {
+            width: 100%; background: var(--panel); border: 1px solid var(--border);
+            transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+            position: relative; cursor: crosshair;
+            height: 0%; 
         }
-        .laser-line {
-            stroke: rgba(0, 255, 65, 0.3); stroke-width: 1.5;
-            stroke-dasharray: 10 10;
-            animation: dash 20s linear infinite;
+        .bar:hover { background: rgba(79, 195, 247, 0.3); border-color: var(--blue); box-shadow: 0 0 15px rgba(79, 195, 247, 0.5); }
+        
+        /* Años en Horizontal */
+        .bar-year {
+            position: absolute; bottom: -20px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem; color: var(--text-muted);
+            white-space: nowrap;
         }
+
+        .bar-value {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            font-size: 0.75rem; color: var(--blue); font-weight: bold;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .bar:hover .bar-value { opacity: 1; }
+        .bar.highlight { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 20px var(--blue); }
+
+        /* --- CONSOLA DE ANÁLISIS (Terminal) --- */
+        .terminal-console {
+            width: 100%; max-width: 700px; height: 160px;
+            background: #000; border: 1px solid var(--border); border-radius: 4px;
+            padding: 10px; overflow-y: auto; font-size: 0.75rem; line-height: 1.5;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; gap: 5px;
+            /* Ocultar scrollbar para estética limpia */
+            scrollbar-width: none; 
+        }
+        .terminal-console::-webkit-scrollbar { display: none; }
+
+        .log-line { color: var(--text); opacity: 0; animation: fadeIn 0.3s forwards; }
+        .log-line .prompt { color: var(--green); }
+        .log-line .info { color: var(--text-muted); }
+        .log-line .warning { color: var(--gold); font-weight: bold; }
+        .log-line .error { color: #ef5350; font-weight: bold; }
+        .log-line .highlight { color: var(--blue); }
+        .log-line .cursor { color: var(--green); animation: blink 1s step-end infinite; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* --- NODOS (PIEZAS) --- */
+        .node {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            padding: 15px; text-decoration: none; color: var(--text);
+            transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;
+        }
+        .node:hover { transform: translateY(-3px); border-color: currentColor; box-shadow: 0 10px 20px rgba(0,0,0,0.5), 0 0 10px currentColor; z-index: 20; }
+        
+        .node-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .node-title { font-family: var(--font-display); font-size: 0.95rem; color: #fff; margin-bottom: 5px; }
+        .node-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; }
+        .tag { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; }
+
+        /* Posicionamiento de nodos */
+        .node-lab { grid-column: 1; grid-row: 1; color: var(--green); align-self: start; }
+        .node-guia { grid-column: 3; grid-row: 1; color: var(--gold); align-self: start; }
+        .node-exp { grid-column: 1; grid-row: 3; color: var(--pink); align-self: end; }
+        .node-audio { grid-column: 3; grid-row: 3; color: var(--purple); align-self: end; }
+
+        /* --- CONEXIONES SVG --- */
+        .connections { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .conn-line { stroke-dasharray: 5 5; stroke-width: 1.5; animation: dash 30s linear infinite; }
         @keyframes dash { to { stroke-dashoffset: -1000; } }
 
-        /* Nodo Central (El Dato) */
-        .core-node {
-            position: relative; z-index: 10; text-align: center;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        /* --- TICKER DE DATOS --- */
+        .ticker-wrap {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 30px;
+            background: #000; border-top: 1px solid var(--border); overflow: hidden;
+            display: flex; align-items: center;
         }
-        .core-circle {
-            width: 180px; height: 180px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, rgba(2, 5, 10, 0.9) 70%);
-            border: 2px solid var(--cyan);
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.4), inset 0 0 20px rgba(0, 229, 255, 0.2);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            animation: pulse-core 3s infinite alternate;
+        .ticker {
+            display: flex; white-space: nowrap; animation: ticker 25s linear infinite;
+            font-size: 0.7rem; color: var(--green);
         }
-        @keyframes pulse-core {
-            0% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1); transform: scale(0.98); }
-            100% { box-shadow: 0 0 50px rgba(0, 229, 255, 0.6), inset 0 0 30px rgba(0, 229, 255, 0.3); transform: scale(1.02); }
-        }
-        .core-value { font-family: var(--font-display); font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 0 15px var(--cyan); line-height: 1; }
-        .core-label { font-size: 0.8rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; }
+        .ticker span { margin: 0 15px; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 
-        /* Nodos Periféricos (Las Piezas) */
-        .node-card {
-            position: absolute; z-index: 10; width: 260px;
-            background: rgba(2, 5, 10, 0.85); backdrop-filter: blur(5px);
-            border: 1px solid #333; padding: 15px;
-            text-decoration: none; color: inherit; transition: all 0.3s ease;
-            display: block;
-        }
-        .node-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
-            background: currentColor; transition: width 0.3s ease;
-        }
-        .node-card:hover {
-            transform: translateY(-5px); border-color: currentColor;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8), 0 0 15px currentColor;
-        }
-        .node-card:hover::before { width: 8px; }
-        
-        /* Colores de Nodos */
-        .node-lab { color: var(--green); top: 15%; left: 15%; }
-        .node-canva { color: var(--cyan); top: 15%; right: 15%; }
-        .node-notion { color: var(--amber); bottom: 15%; left: 15%; }
-        .node-x { color: var(--blue); bottom: 15%; right: 15%; }
-
-        .node-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; opacity: 0.8; }
-        .node-title { font-family: var(--font-display); font-size: 1.1rem; color: #fff; margin-bottom: 8px; }
-        .node-desc { font-size: 0.8rem; color: #aaa; line-height: 1.4; }
-        .node-status { margin-top: 10px; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; gap: 5px; }
-
-        /* Animación de entrada de las tarjetas */
-        .node-card { animation: floatIn 1s ease-out forwards; opacity: 0; }
-        .node-lab { animation-delay: 0.1s; }
-        .node-canva { animation-delay: 0.2s; }
-        .node-notion { animation-delay: 0.3s; }
-        .node-x { animation-delay: 0.4s; }
-        @keyframes floatIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* Instrucción final en móvil */
-        @media (max-width: 900px) {
-            .map-container { flex-direction: column; overflow-y: auto; padding: 40px 20px; display: block; }
-            .core-node { margin: 0 auto 40px auto; }
-            .network-svg { display: none; }
-            .node-card { position: relative; width: 100%; max-width: 400px; margin: 0 auto 20px auto; top: auto; left: auto; right: auto; bottom: auto; }
-            body { overflow: auto; height: auto; }
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1000px) {
+            .dashboard { display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+            .chart-container { height: 180px; }
+            .terminal-console { height: 200px; }
+            .node { margin-bottom: 10px; }
+            body { height: auto; overflow: auto; }
+            .ticker-wrap { position: fixed; }
+            .bar-year { font-size: 0.55rem; bottom: -18px; }
         }
     </style>
 </head>
 <body>
-    <div class="radar-scan"></div>
-    <div class="scanlines"></div>
 
-    <!-- Barra Superior -->
     <header class="top-bar">
-        <div class="brand"><b>M.</b> MARGEN DE LO POSIBLE</div>
-        <div class="status-panel">
-            <span>> ESTADO: <span style="color: var(--green);">ONLINE</span></span>
-            <div class="seals-container">
-                <span id="seal-1" class="seal" title="Laboratorio">🧪</span>
-                <span id="seal-2" class="seal" title="Guía">🧠</span>
-                <span id="seal-3" class="seal" title="Audio">🎧</span>
-                <span id="seal-4" class="seal" title="Expediente">📂</span>
-            </div>
+        <div class="brand">M. <span>DATA MONITOR</span></div>
+        <div class="status">
+            <span>CONEXIÓN ESTABLECIDA</span> <span class="blink">_</span>
         </div>
     </header>
 
-    <!-- Mapa de Red -->
-    <main class="map-container">
-        
-        <svg class="network-svg" id="network-svg"></svg>
+    <main class="dashboard" id="dashboard">
+        <svg class="connections" id="svg-conn"></svg>
 
-        <!-- Núcleo Central -->
-        <div class="core-node" id="core-node">
-            <div class="core-circle">
-                <span class="core-value">70%</span>
-                <span class="core-label">Internet Cuba</span>
+        <!-- Piezas (Nodos) -->
+        <a href="laboratorio.html" class="node node-lab">
+            <div class="node-header"><span>PIEZA 01</span><span class="tag">CÓDIGO</span></div>
+            <div class="node-title">Laboratorio Web</div>
+            <div class="node-desc">Experimenta con los supuestos. Cambia la métrica y descubre los límites.</div>
+        </a>
+
+        <a href="https://www.canva.com/M/MAHc0gu7jpE?ui=eyJBIjp7IkEiOiJGIiwiQiI6ImV5SkJJam9pWTI5dFltbHVaV1JmWVd4c1gzQnliMnBsWTNSeklpd2lRaUk2ZTMwc0lrTWlPaUpFSWl3aVJpSTZabUZzYzJWOSJ9fQ" target="_blank" class="node node-guia">
+            <div class="node-header"><span>PIEZA 02</span><span class="tag">VISUAL</span></div>
+            <div class="node-title">Infografía (Canva)</div>
+            <div class="node-desc">El Árbol de la Duda. Las cinco preguntas para diseccionar un dato.</div>
+        </a>
+
+        <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="node node-exp">
+            <div class="node-header"><span>PIEZA 03</span><span class="tag">DOCUMENTAL</span></div>
+            <div class="node-title">Expediente (Notion)</div>
+            <div class="node-desc">El análisis profundo. Fuentes, cálculo, interpretación y límites.</div>
+        </a>
+
+        <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" class="node node-audio">
+            <div class="node-header"><span>PIEZA 04</span><span class="tag">SOCIAL</span></div>
+            <div class="node-title">Hilo en X</div>
+            <div class="node-desc">La discusión social. El caso práctico de auditoría en tiempo real.</div>
+        </a>
+
+        <!-- Panel Central -->
+        <div class="center-panel" id="center-panel">
+            <div class="chart-header">
+                <div class="chart-title">FLUJO DE DATOS: ACCESO A INTERNET</div>
+                <div class="chart-subtitle">> REPÚBLICA DE CUBA (2012 - 2024)</div>
+            </div>
+            
+            <div class="chart-container" id="chart"></div>
+            
+            <!-- Consola de Análisis -->
+            <div class="terminal-console" id="console">
+                <div class="log-line"><span class="prompt">root@auditor:~#</span> ./analyze_data.sh --source=worldbank --country=CU</div>
             </div>
         </div>
-
-        <!-- Nodos de las Piezas -->
-        <a href="laboratorio.html" class="node-card node-lab" id="card-lab">
-            <p class="node-tag">Pieza 01 / Código</p>
-            <h2 class="node-title">Laboratorio Web</h2>
-            <p class="node-desc">Experimenta con los supuestos. Cambia la métrica y descubre los límites.</p>
-            <p class="node-status">> INICIAR ANÁLISIS</p>
-        </a>
-
-        <a href="https://www.canva.com/M/MAHc0gu7jpE?ui=eyJBIjp7IkEiOiJGIiwiQiI6ImV5SkJJam9pWTI5dFltbHVaV1JmWVd4c1gzQnliMnBsWTNSeklpd2lRaUk2ZTMwc0lrTWlPaUpFSWl3aVJpSTZabUZzYzJWOSJ9fQ" target="_blank" class="node-card node-canva" id="card-canva">
-            <p class="node-tag">Pieza 02 / Visual</p>
-            <h2 class="node-title">Infografía (Canva)</h2>
-            <p class="node-desc">El Árbol de la Duda. Las cinco preguntas para diseccionar un dato.</p>
-            <p class="node-status">> VER MAPA VISUAL</p>
-        </a>
-
-        <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="node-card node-notion" id="card-notion">
-            <p class="node-tag">Pieza 03 / Documental</p>
-            <h2 class="node-title">Expediente (Notion)</h2>
-            <p class="node-desc">El análisis profundo. Fuentes, cálculo, interpretación y límites.</p>
-            <p class="node-status">> ABRIR DOCUMENTO</p>
-        </a>
-
-        <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" class="node-card node-x" id="card-x">
-            <p class="node-tag">Pieza 04 / Social</p>
-            <h2 class="node-title">Hilo en X (Twitter)</h2>
-            <p class="node-desc">La discusión social. El caso práctico de auditoría en tiempo real.</p>
-            <p class="node-status">> LEER HILO</p>
-        </a>
-
     </main>
 
+    <!-- Ticker de datos -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span>FUENTE: BANCO MUNDIAL / UIT</span> <span>|</span>
+            <span>INDICADOR: IT.NET.USER.ZS</span> <span>|</span>
+            <span>ADVERTENCIA: LOS DATOS MIDEN ACCESO, NO CALIDAD NI VELOCIDAD</span> <span>|</span>
+            <span>DIFERENCIA 2023-2024: +0.9 PUNTOS PORCENTUALES</span> <span>|</span>
+            <!-- Bucle -->
+            <span>FUENTE: BANCO MUNDIAL / UIT</span> <span>|</span>
+            <span>INDICADOR: IT.NET.USER.ZS</span> <span>|</span>
+            <span>ADVERTENCIA: LOS DATOS MIDEN ACCESO, NO CALIDAD NI VELOCIDAD</span> <span>|</span>
+            <span>DIFERENCIA 2023-2024: +0.9 PUNTOS PORCENTUALES</span> <span>|</span>
+        </div>
+    </div>
+
     <script>
-        // 1. Dibujar las líneas de conexión (Láser)
-        function drawLaserLines() {
-            const svg = document.getElementById('network-svg');
-            if(!svg) return;
-            svg.innerHTML = ''; // Limpiar
+        // DATOS REALES + TEXTOS DE ANÁLISIS
+        const dataCuba = [
+            { year: 2012, val: 21.2, log: "Iniciando análisis. Año base 2012. Penetración baja.", type: "info" },
+            { year: 2014, val: 29.1, log: "Crecimiento moderado. Expansión de salas de navegación.", type: "info" },
+            { year: 2015, val: 37.3, log: "Aumento significativo. Contexto: apertura de redes 3G.", type: "highlight" },
+            { year: 2018, val: 62.7, log: "Salto drástico. Despliegue masivo de datos móviles (4G).", type: "highlight" },
+            { year: 2020, val: 71.1, log: "Pico histórico. Pandemia fuerza digitalización forzada.", type: "highlight" },
+            { year: 2021, val: 67.6, log: "¡ALERTA DE REGRESIÓN! Caída de 3.5 puntos. ¿Por qué?", type: "warning" },
+            { year: 2022, val: 67.9, log: "Estancamiento. Posible saturación de infraestructura o crisis.", type: "warning" },
+            { year: 2023, val: 69.6, log: "Ligera recuperación. El margen de error no se puede calcular.", type: "info" },
+            { year: 2024, val: 70.5, log: "Dato actual: 70.5%. Pero ojo...", type: "highlight" }
+        ];
 
-            const core = document.querySelector('.core-circle');
-            if(!core) return;
-            const coreRect = core.getBoundingClientRect();
-            const coreX = coreRect.left + coreRect.width / 2;
-            const coreY = coreRect.top + coreRect.height / 2;
+        // CONCLUSIÓN FINAL
+        const finalLog = { 
+            text: "VEREDICTO DEL AUDITOR: El 70.5% es solo un número. No mide si la conexión es rápida, si es asequible o si la gente la usa para trabajar. Mide 'haber tocado internet'. La foto vs. la película.", 
+            type: "error" 
+        };
 
-            const cards = document.querySelectorAll('.node-card');
+        const chart = document.getElementById('chart');
+        const consoleEl = document.getElementById('console');
+        const maxVal = 80;
+
+        // 1. GENERADOR DE FLUJO DE DATOS
+        function* streamData() {
+            for (let i = 0; i < dataCuba.length; i++) {
+                const d = dataCuba[i];
+                
+                // Crear barra
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bar-wrapper';
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                
+                const yearLabel = document.createElement('div');
+                yearLabel.className = 'bar-year';
+                yearLabel.textContent = d.year;
+                
+                const valueLabel = document.createElement('div');
+                valueLabel.className = 'bar-value';
+                valueLabel.textContent = d.val + '%';
+
+                bar.appendChild(valueLabel);
+                wrapper.appendChild(bar);
+                wrapper.appendChild(yearLabel);
+                chart.appendChild(wrapper);
+
+                const heightPercent = (d.val / maxVal) * 100;
+                
+                // Animar barra y escribir log
+                setTimeout(() => {
+                    bar.style.height = heightPercent + '%';
+                    if (d.year === 2024) bar.classList.add('highlight');
+                }, 50);
+
+                // Devolver los datos para el paso actual
+                yield d; 
+
+                // Pausa entre iteraciones (se maneja en el intervalo)
+            }
+            // Al final, devolver el veredicto final
+            yield finalLog;
+        }
+
+        // 2. LÓGICA DE LA CONSOLA (Efecto máquina de escribir)
+        function typeLog(text, type) {
+            const line = document.createElement('div');
+            line.className = 'log-line';
             
-            cards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                const cardX = rect.left + rect.width / 2;
-                const cardY = rect.top + rect.height / 2;
+            const prompt = document.createElement('span');
+            prompt.className = 'prompt';
+            prompt.textContent = '> ';
 
-                // Calcular punto de borde más cercano
-                let startX, startY;
-                if (Math.abs(cardX - coreX) > Math.abs(cardY - coreY)) {
-                    startX = cardX < coreX ? rect.right : rect.left;
-                    startY = cardY;
+            const content = document.createElement('span');
+            content.className = type || 'info';
+            
+            line.appendChild(prompt);
+            line.appendChild(content);
+            consoleEl.appendChild(line);
+
+            let i = 0;
+            const typing = setInterval(() => {
+                if (i < text.length) {
+                    content.textContent += text.charAt(i);
+                    i++;
+                    consoleEl.scrollTop = consoleEl.scrollHeight; // Auto-scroll
                 } else {
-                    startX = cardX;
-                    startY = cardY < coreY ? rect.bottom : rect.top;
+                    clearInterval(typing);
+                    // Añadir cursor al final y quitarlo del anterior
+                    document.querySelectorAll('.cursor').forEach(c => c.remove());
+                    const cursor = document.createElement('span');
+                    cursor.className = 'cursor';
+                    cursor.textContent = '█';
+                    line.appendChild(cursor);
                 }
+            }, 20); // Velocidad de escritura
+        }
+
+        // 3. EJECUCIÓN DEL PROGRAMA
+        const generator = streamData();
+        
+        function processNext() {
+            const result = generator.next();
+            
+            if (result.done) return; // Terminó todo
+            
+            const data = result.value;
+            
+            // Si es el log final, tiene otra estructura
+            if (data.text) {
+                typeLog(data.text, data.type);
+                return;
+            }
+            
+            // Si es un dato normal del gráfico
+            const logText = `${data.year}: ${data.val}% | ${data.log}`;
+            typeLog(logText, data.type);
+            
+            // Programar el siguiente paso (dando tiempo a escribir)
+            setTimeout(processNext, 2500); 
+        }
+
+        // Iniciar el flujo después de cargar
+        setTimeout(processNext, 1000);
+
+        // 4. DIBUJAR CONEXIONES SVG
+        function drawConnections() {
+            const svg = document.getElementById('svg-conn');
+            const dashboard = document.getElementById('dashboard');
+            if(!svg || !dashboard) return;
+            svg.innerHTML = '';
+
+            const rectDash = dashboard.getBoundingClientRect();
+            const centerX = rectDash.width / 2;
+            const centerY = rectDash.height / 2;
+
+            const nodes = document.querySelectorAll('.node');
+            
+            nodes.forEach(node => {
+                const rect = node.getBoundingClientRect();
+                let anchorX = (rect.left + rect.width / 2) - rectDash.left;
+                let anchorY = (rect.top + rect.height / 2) - rectDash.top;
 
                 const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', startX);
-                line.setAttribute('y1', startY);
-                line.setAttribute('x2', coreX);
-                line.setAttribute('y2', coreY);
-                line.setAttribute('class', 'laser-line');
-                
-                // Color de la línea según el nodo
-                if(card.classList.contains('node-lab')) line.style.stroke = 'rgba(0, 255, 65, 0.4)';
-                if(card.classList.contains('node-canva')) line.style.stroke = 'rgba(0, 229, 255, 0.4)';
-                if(card.classList.contains('node-notion')) line.style.stroke = 'rgba(255, 176, 0, 0.4)';
-                if(card.classList.contains('node-x')) line.style.stroke = 'rgba(29, 161, 242, 0.4)';
+                line.setAttribute('x1', anchorX);
+                line.setAttribute('y1', anchorY);
+                line.setAttribute('x2', centerX);
+                line.setAttribute('y2', centerY);
+                line.setAttribute('class', 'conn-line');
+
+                if(node.classList.contains('node-lab')) line.style.stroke = 'rgba(129, 199, 132, 0.4)';
+                if(node.classList.contains('node-guia')) line.style.stroke = 'rgba(255, 183, 77, 0.4)';
+                if(node.classList.contains('node-exp')) line.style.stroke = 'rgba(244, 143, 177, 0.4)';
+                if(node.classList.contains('node-audio')) line.style.stroke = 'rgba(206, 147, 216, 0.4)';
 
                 svg.appendChild(line);
             });
         }
 
-        // 2. Lógica de los Sellos
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(drawLaserLines, 500); // Esperar a que carguen las animaciones CSS
-
-            if (localStorage.getItem('sello_laboratorio') === 'true') {
-                const s = document.getElementById('seal-1');
-                s.classList.add('active'); s.style.color = 'var(--green)';
-            }
-            if (localStorage.getItem('sello_guia') === 'true') {
-                const s = document.getElementById('seal-2');
-                s.classList.add('active'); s.style.color = 'var(--cyan)';
-            }
-            if (localStorage.getItem('sello_audio') === 'true') {
-                const s = document.getElementById('seal-3');
-                s.classList.add('active'); s.style.color = 'var(--amber)';
-            }
-            // Sello de Notion (se activa si viene de leer el expediente, o lo dejamos manual)
-            if (localStorage.getItem('sello_expediente') === 'true') {
-                const s = document.getElementById('seal-4');
-                s.classList.add('active'); s.style.color = 'var(--amber)';
-            }
-        });
-
-        // 3. Redibujar al cambiar tamaño
-        window.addEventListener('resize', () => {
-            setTimeout(drawLaserLines, 100);
-        });
+        setTimeout(drawConnections, 500);
+        window.addEventListener('resize', () => setTimeout(drawConnections, 100));
     </script>
 </body>
 </html>
