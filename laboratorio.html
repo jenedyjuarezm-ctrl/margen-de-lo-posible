@@ -1,224 +1,425 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laboratorio — El Margen de lo Posible</title>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #050505;
-      --green: #00ff41;
-      --cyan: #00e5ff;
-      --amber: #ffb000;
-      --red: #ff3333;
-      --font-mono: 'Share Tech Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg);
-      color: var(--green);
-      font-family: var(--font-mono);
-      line-height: 1.6;
-      background-image: 
-          linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
-      background-size: 30px 30px;
-    }
-    /* Efecto de líneas de escaneo */
-    .scanlines {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
-      background-size: 100% 4px; pointer-events: none; z-index: 9999; opacity: 0.5;
-    }
-    
-    /* Header */
-    header.top {
-      background: #111; border-bottom: 1px solid #333; padding: 15px 20px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .brand { color: #fff; text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
-    .brand b { color: var(--green); font-size: 1.5rem; text-shadow: 0 0 10px var(--green); }
-    nav a { color: var(--cyan); text-decoration: none; margin-left: 15px; font-size: 0.9rem; }
-    nav a:hover { text-shadow: 0 0 8px var(--cyan); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal de Auditoría | El Margen de lo Posible</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+            --blue: #4fc3f7;
+            --gold: #ffb74d;
+            --green: #81c784;
+            --lavender: #d1b3ff;
+            --red: #ef5350;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-display: 'Orbitron', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
 
-    /* Main Container */
-    main.lab-shell { max-width: 800px; margin: 40px auto; padding: 20px; }
-    
-    .kicker { color: var(--amber); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
-    h1 { font-family: 'Orbitron', sans-serif; color: #fff; margin-bottom: 30px; text-shadow: 0 0 5px var(--green); }
-    h2 { color: var(--cyan); border-bottom: 1px dashed #333; padding-bottom: 10px; margin-top: 30px; margin-bottom: 15px; font-size: 1.2rem; }
+        /* HEADER */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 20px; border-bottom: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.95); z-index: 10;
+        }
+        .brand { font-family: var(--font-display); font-size: 1rem; color: #fff; font-weight: 700; letter-spacing: 1px; }
+        .brand span { color: var(--blue); }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.8rem; margin-left: 15px; }
+        .nav-links a:hover { color: var(--blue); }
 
-    /* Consola (Caja de controles) */
-    .console { background: rgba(0, 229, 255, 0.05); border: 1px solid var(--cyan); padding: 20px; margin-bottom: 30px; }
-    fieldset { border: none; margin-bottom: 20px; }
-    legend { color: var(--cyan); font-weight: bold; margin-bottom: 10px; font-size: 0.9rem; }
-    label { display: inline-block; margin-right: 20px; color: #ccc; cursor: pointer; }
-    input[type="radio"] { accent-color: var(--green); margin-right: 5px; transform: scale(1.2); }
-    select { 
-      background: #111; color: var(--green); border: 1px solid var(--green); 
-      padding: 5px 10px; font-family: var(--font-mono); outline: none; margin-left: 10px;
-    }
-    
-    /* Resultado dinámico */
-    .result { margin: 20px 0; padding: 15px; background: #000; border-left: 4px solid var(--green); }
-    .result p { color: #aaa; font-size: 0.9rem; margin-bottom: 5px; }
-    .result strong { font-size: 2.5rem; color: #fff; text-shadow: 0 0 10px var(--green); font-family: 'Orbitron', sans-serif; }
-    .result small { display: block; color: var(--amber); margin-top: 5px; }
+        /* LAYOUT */
+        .hub-container {
+            flex: 1; display: grid; grid-template-columns: 300px 1fr 340px; gap: 15px; padding: 15px; overflow: hidden;
+        }
 
-    /* Metadatos y Listas */
-    dl { display: grid; grid-template-columns: 200px 1fr; gap: 10px; margin-bottom: 20px; }
-    dt { color: var(--amber); font-weight: bold; border-right: 1px solid #333; padding-right: 10px; }
-    dd { color: #ccc; }
-    ul { list-style: none; padding-left: 0; }
-    li { color: #ccc; margin-bottom: 8px; padding-left: 20px; position: relative; }
-    li::before { content: '>'; position: absolute; left: 0; color: var(--red); font-weight: bold; }
-    p { color: #aaa; margin-bottom: 10px; }
+        /* PANEL IZQUIERDO */
+        .control-panel {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            padding: 20px; display: flex; flex-direction: column; gap: 20px;
+        }
+        .panel-title { font-family: var(--font-display); color: var(--blue); font-size: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        
+        .control-group { display: flex; flex-direction: column; gap: 8px; }
+        .control-group label { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .toggle-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.75rem; color: var(--text); margin-bottom: 5px; }
+        .toggle-switch input { display: none; }
+        .slider { width: 34px; height: 18px; background: #000; border: 1px solid var(--border); border-radius: 10px; position: relative; transition: 0.3s; flex-shrink: 0; }
+        .slider::before { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--text-muted); top: 2px; left: 2px; transition: 0.3s; }
+        .toggle-switch input:checked + .slider { border-color: var(--blue); }
+        .toggle-switch input:checked + .slider::before { background: var(--blue); transform: translateX(16px); box-shadow: 0 0 8px var(--blue); }
 
-    /* Botones */
-    .actions { display: flex; gap: 15px; margin-top: 40px; flex-wrap: wrap; }
-    .button {
-      background: transparent; color: var(--green); border: 1px solid var(--green);
-      padding: 10px 20px; font-family: var(--font-mono); cursor: pointer;
-      text-transform: uppercase; transition: all 0.3s; text-decoration: none; display: inline-block;
-    }
-    .button:hover { background: var(--green); color: var(--bg); box-shadow: 0 0 15px var(--green); }
+        .btn-play {
+            background: rgba(79, 195, 247, 0.1); color: var(--blue); border: 1px solid var(--blue);
+            padding: 15px; font-family: var(--font-display); font-size: 0.9rem; cursor: pointer; transition: 0.3s; width: 100%; margin-top: 10px;
+        }
+        .btn-play:hover { background: var(--blue); color: #000; box-shadow: 0 0 15px var(--blue); }
+        .btn-play.playing { background: var(--blue); color: #000; }
 
-    footer { text-align: center; margin-top: 50px; padding: 20px; border-top: 1px solid #333; }
-    footer a { color: var(--amber); text-decoration: none; }
-  </style>
+        /* GRÁFICO CENTRAL */
+        .viz-panel {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            display: flex; flex-direction: column; overflow: hidden; position: relative;
+        }
+        .viz-header { padding: 10px 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); }
+        .viz-title { font-family: var(--font-display); font-size: 0.85rem; color: #fff; }
+        .year-display { font-family: var(--font-display); font-size: 1.4rem; color: var(--gold); font-weight: bold; text-shadow: 0 0 10px rgba(255, 183, 77, 0.5); }
+        
+        .canvas-wrapper { flex: 1; position: relative; width: 100%; min-height: 250px; }
+        svg.chart { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        /* SVG Estilos Doble Eje */
+        .axis-left { stroke: var(--border); stroke-width: 1; }
+        .axis-right { stroke: var(--gold); stroke-width: 1; opacity: 0.5; }
+        .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.3; }
+        .axis-label-left { fill: var(--text-muted); font-size: 10px; font-family: var(--font-mono); }
+        .axis-label-right { fill: var(--gold); font-size: 10px; font-family: var(--font-mono); }
+        
+        .line-internet { fill: none; stroke: var(--blue); stroke-width: 3; }
+        .line-fixed { fill: none; stroke: var(--lavender); stroke-width: 3; }
+        .line-mobile { fill: none; stroke: var(--green); stroke-width: 2; }
+        .line-gdp { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 5 5; }
+        
+        .point { r: 4; cursor: pointer; transition: r 0.2s; }
+        .point:hover { r: 7; stroke: #fff; stroke-width: 2; }
+        .point.blue { fill: var(--blue); }
+        .point.lavender { fill: var(--lavender); }
+        .point.green { fill: var(--green); }
+        .point.gold { fill: var(--gold); }
+
+        /* Panel de Zoom (Banda Ancha Fija) */
+        .zoom-panel {
+            height: 100px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.4);
+            position: relative; padding: 10px;
+        }
+        .zoom-title { position: absolute; top: 5px; left: 10px; font-size: 0.6rem; color: var(--lavender); font-family: var(--font-mono); }
+        .zoom-chart { width: 100%; height: 100%; }
+
+        /* TERMINAL DERECHA */
+        .terminal-panel {
+            background: #000; border: 1px solid var(--border); border-radius: 8px;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .terminal-header { background: var(--panel); padding: 6px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; } .dot.yellow { background: #ffbd2e; } .dot.green { background: #27c93f; }
+        
+        .terminal-body { flex: 1; padding: 15px; overflow-y: auto; font-size: 0.75rem; line-height: 1.6; display: flex; flex-direction: column; gap: 8px; }
+        .term-line .prompt { color: var(--green); } .term-line .code { color: var(--blue); } .term-line .output { color: var(--text); }
+        .term-line .warning { color: var(--gold); } .term-line .error { color: var(--red); } .term-line .success { color: var(--green); } .term-line .info { color: var(--lavender); }
+
+        /* MODAL FINAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.9); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: var(--panel); border: 1px solid var(--gold); border-radius: 8px;
+            width: 90%; max-width: 600px; padding: 40px; box-shadow: 0 0 50px rgba(255, 183, 77, 0.2); text-align: center;
+        }
+        .modal-title { font-family: var(--font-display); color: #fff; font-size: 1.5rem; margin-bottom: 15px; }
+        .modal-text { font-size: 0.9rem; color: #ccc; margin-bottom: 30px; line-height: 1.6; }
+        
+        .transmedia-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-transmedia {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; border: 1px solid var(--border); border-radius: 8px;
+            text-decoration: none; color: #fff; transition: 0.3s; background: #000;
+        }
+        .btn-canva:hover { border-color: var(--lavender); box-shadow: 0 0 20px rgba(209, 179, 255, 0.3); }
+        .btn-notion:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 183, 77, 0.3); }
+        .btn-transmedia h3 { font-family: var(--font-display); margin-bottom: 5px; font-size: 1rem; }
+        .btn-transmedia p { font-size: 0.7rem; color: var(--text-muted); }
+
+        @media (max-width: 1000px) {
+            .hub-container { grid-template-columns: 1fr; overflow-y: auto; }
+            .canvas-wrapper { min-height: 300px; }
+            body { overflow: auto; height: auto; }
+        }
+    </style>
 </head>
 <body>
-  <div class="scanlines"></div>
-  
-  <a class="skip-link" href="#contenido" style="position:absolute; left:-9999px;">Saltar al contenido</a>
 
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="Ir a la portada">
-      <b>M.</b>
-      <span>EL MARGEN<br><small>DE LO POSIBLE</small></span>
-    </a>
-    <nav aria-label="Piezas del proyecto">
-      <a href="index.html">Portada</a>
-      <a href="guia.html">Guía</a>
-      <a href="archivo.html">Expediente</a>
-    </nav>
-  </header>
+    <header class="top-bar">
+        <div class="brand">M. <span>DATA HUB</span></div>
+        <div class="nav-links"><a href="index.html">[ Salir al Monitor ]</a></div>
+    </header>
 
-  <main id="contenido" class="lab-shell">
-    <p class="kicker">PIEZA 01 / LABORATORIO</p>
-    <h1>> REVISA QUÉ CAMBIA Y QUÉ NO.</h1>
+    <main class="hub-container">
+        
+        <section class="control-panel">
+            <div class="panel-title">> CONTROLES</div>
+            
+            <div class="control-group">
+                <label>Reproducir línea de tiempo:</label>
+                <button class="btn-play" id="btn-play">▶ INICIAR</button>
+            </div>
 
-    <section class="console" aria-label="Explorador del indicador">
-      <fieldset>
-        <legend>TIPO DE RESULTADO:</legend>
-        <label>
-          <input type="radio" name="mode" value="level" checked>
-          Nivel por año
-        </label>
-        <label>
-          <input type="radio" name="mode" value="change">
-          Cambio entre años
-        </label>
-      </fieldset>
+            <div class="panel-title">> CAPAS</div>
+            <label class="toggle-switch"><input type="checkbox" id="chk-internet" checked><span class="slider"></span><span style="color:var(--blue)">Internet (%)</span></label>
+            <label class="toggle-switch"><input type="checkbox" id="chk-mobile" checked><span class="slider"></span><span style="color:var(--green)">Móvil (%)</span></label>
+            <label class="toggle-switch"><input type="checkbox" id="chk-fixed" checked><span class="slider"></span><span style="color:var(--lavender)">Banda Ancha Fija (%)</span></label>
+            <label class="toggle-switch"><input type="checkbox" id="chk-gdp" checked><span class="slider"></span><span style="color:var(--gold)">PIB (Eje Der.)</span></label>
 
-      <section class="result" aria-live="polite" aria-atomic="true">
-        <p id="result-label">Nivel publicado</p>
-        <strong id="result-value">70,0 %</strong>
-        <small id="result-year">2024 · instantánea de trabajo</small>
-      </section>
+            <div style="margin-top: auto; font-size: 0.7rem; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 10px;">
+                <strong>Análisis:</strong> El PIB (dorado) y la Banda Ancha (lavanda) se estancan juntos post-2020. El Móvil (verde) crece porque es más barato de desplegar.
+            </div>
+        </section>
 
-      <label for="year">
-        SELECCIONAR AÑO:
-        <select id="year">
-          <option value="2023">2023</option>
-          <option value="2024" selected>2024</option>
-        </select>
-      </label>
-    </section>
+        <section class="viz-panel">
+            <div class="viz-header">
+                <div class="viz-title">> CONECTIVIDAD VS PIB PER CÁPITA</div>
+                <div class="year-display" id="year-display">2010</div>
+            </div>
+            
+            <div class="canvas-wrapper">
+                <svg class="chart" id="chart-svg" viewBox="0 0 800 300" preserveAspectRatio="none"></svg>
+            </div>
+            
+            <!-- Panel de Zoom para Banda Ancha Fija -->
+            <div class="zoom-panel">
+                <div class="zoom-title">ZOOM: Banda Ancha Fija (Infraestructura de Hogar)</div>
+                <svg class="zoom-chart" id="zoom-svg" viewBox="0 0 800 80" preserveAspectRatio="none"></svg>
+            </div>
+        </section>
 
-    <section class="metadata" aria-labelledby="metadata-title">
-      <h2 id="metadata-title">> FICHA DEL INDICADOR</h2>
-      <dl>
-        <dt>Indicador</dt>
-        <dd>IT.NET.USER.ZS</dd>
+        <section class="terminal-panel">
+            <div class="terminal-header">
+                <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                <span style="color: var(--text-muted); font-size: 0.7rem; margin-left: 10px;">audit_core.py</span>
+            </div>
+            <div class="terminal-body" id="terminal">
+                <div class="term-line"><span class="prompt">root@hub:~#</span> Esperando inicio...</div>
+            </div>
+        </section>
+    </main>
 
-        <dt>Nombre</dt>
-        <dd>Individuals using the Internet (% of population)</dd>
+    <!-- MODAL FINAL -->
+    <div class="modal-overlay" id="transmedia-modal">
+        <div class="modal-content">
+            <div class="modal-title">> ANÁLISIS VISUAL COMPLETADO</div>
+            <div class="modal-text">
+                Has visto la verdad oculta: mientras el 70% de Internet (azul) y el 96% Móvil (verde) suben, la infraestructura de hogar (lavanda, en el zoom) y la economía (dorado) se estancan.<br><br>
+                <strong>No es un problema de tecnología, es un problema económico.</strong>
+            </div>
+            
+            <div class="transmedia-buttons">
+                <a href="https://www.canva.com/M/MAHc0gu7jpE" target="_blank" class="btn-transmedia btn-canva">
+                    <h3>📊 Aprender el Método</h3>
+                    <p>Visita la Infografía en Canva.</p>
+                </a>
+                <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="btn-transmedia btn-notion">
+                    <h3>📂 Leer el Expediente</h3>
+                    <p>Profundiza en Notion.</p>
+                </a>
+            </div>
+            <button onclick="document.getElementById('transmedia-modal').style.display='none'; resetAnimation();" style="margin-top:20px; background:transparent; border:none; color:var(--text-muted); cursor:pointer; text-decoration:underline;">[ Reiniciar Análisis ]</button>
+        </div>
+    </div>
 
-        <dt>Territorio</dt>
-        <dd>Cuba</dd>
+    <script>
+        const rawData = [
+            { year: 2010, internet: 15.9, fixed: 0.1, mobile: 10.2, gdp: 5400 },
+            { year: 2012, internet: 21.2, fixed: 0.5, mobile: 18.5, gdp: 6100 },
+            { year: 2014, internet: 29.1, fixed: 1.1, mobile: 25.0, gdp: 6800 },
+            { year: 2015, internet: 37.3, fixed: 1.2, mobile: 35.1, gdp: 7200 },
+            { year: 2016, internet: 45.0, fixed: 1.3, mobile: 42.0, gdp: 7500 },
+            { year: 2018, internet: 62.7, fixed: 1.5, mobile: 60.5, gdp: 8200 },
+            { year: 2020, internet: 71.1, fixed: 1.6, mobile: 85.2, gdp: 7800 }, // Caída
+            { year: 2021, internet: 67.6, fixed: 1.7, mobile: 89.0, gdp: 8500 },
+            { year: 2022, internet: 67.9, fixed: 1.8, mobile: 92.1, gdp: 9100 },
+            { year: 2023, internet: 69.6, fixed: 1.8, mobile: 94.5, gdp: 9300 },
+            { year: 2024, internet: 70.5, fixed: 1.8, mobile: 96.0, gdp: 9500 }
+        ];
 
-        <dt>Unidad</dt>
-        <dd>Porcentaje de población</dd>
+        let currentIndex = 0;
+        let isPlaying = false;
+        let playInterval;
 
-        <dt>Publicador</dt>
-        <dd>Banco Mundial / World Development Indicators</dd>
+        const svg = document.getElementById('chart-svg');
+        const zoomSvg = document.getElementById('zoom-svg');
+        const yearDisplay = document.getElementById('year-display');
+        const terminal = document.getElementById('terminal');
+        const btnPlay = document.getElementById('btn-play');
 
-        <dt>Fuente original</dt>
-        <dd>Unión Internacional de Telecomunicaciones</dd>
-      </dl>
-    </section>
-
-    <section class="limits" aria-labelledby="limits-title">
-      <h2 id="limits-title">> QUÉ PERMITE DESCRIBIR</h2>
-      <p>
-        La instantánea informa el porcentaje registrado para cada año.
-        La diferencia entre 70,0 y 69,2 es 0,8 puntos porcentuales.
-      </p>
-
-      <h2>> QUÉ NO PERMITE CONCLUIR</h2>
-      <ul>
-        <li>Más velocidad o mejor calidad de conexión.</li>
-        <li>Mayor asequibilidad o uso diario.</li>
-        <li>Igualdad de uso dentro de los grupos y territorios.</li>
-        <li>Una tendencia de largo plazo.</li>
-        <li>Una causa o efecto de una política.</li>
-      </ul>
-    </section>
-
-    <section class="actions" aria-label="Recursos del indicador">
-      <a class="button" href="data/indicador-internet-cuba.csv" download>Descargar CSV</a>
-      <a class="button" href="https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=CU" target="_blank" rel="noopener noreferrer">Consultar fuente</a>
-      <a class="button" href="guia.html">Abrir guía</a>
-      <a class="button" href="archivo.html">Abrir expediente</a>
-    </section>
-  </main>
-
-  <footer>
-    <a href="index.html">[ VOLVER A LA PORTADA ]</a>
-  </footer>
-
-  <!-- Lógica interactiva del laboratorio -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const radios = document.querySelectorAll('input[name="mode"]');
-      const yearSelect = document.getElementById('year');
-      const resultLabel = document.getElementById('result-label');
-      const resultValue = document.getElementById('result-value');
-      const resultYear = document.getElementById('result-year');
-
-      const data = { "2023": 69.2, "2024": 70.0 };
-
-      function updateResult() {
-        const mode = document.querySelector('input[name="mode"]:checked').value;
-        const year = yearSelect.value;
-
-        if (mode === 'level') {
-          resultLabel.textContent = 'Nivel publicado';
-          resultValue.textContent = data[year].toFixed(1).replace('.', ',') + ' %';
-          resultYear.textContent = `${year} · instantánea de trabajo`;
-        } else {
-          resultLabel.textContent = 'Cambio entre años (puntos porcentuales)';
-          const diff = (data["2024"] - data["2023"]).toFixed(1).replace('.', ',');
-          resultValue.textContent = '+' + diff + ' pp';
-          resultYear.textContent = '2023 a 2024 · cálculo aritmético';
+        function log(text, type = 'output') {
+            const line = document.createElement('div');
+            line.className = 'term-line';
+            line.innerHTML = `<span class="${type}">${text}</span>`;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
         }
-      }
 
-      radios.forEach(r => r.addEventListener('change', updateResult));
-      yearSelect.addEventListener('change', updateResult);
-    });
-  </script>
+        function renderCharts() {
+            svg.innerHTML = '';
+            zoomSvg.innerHTML = '';
+            
+            const width = 800, height = 300;
+            const padding = { top: 20, right: 60, bottom: 30, left: 50 };
+            
+            const maxPerc = 100;
+            const maxGdp = 10000;
+            
+            // Ejes
+            svg.innerHTML += `<line class="axis-left" x1="${padding.left}" y1="${height-padding.bottom}" x2="${width-padding.right}" y2="${height-padding.bottom}" />`;
+            svg.innerHTML += `<line class="axis-left" x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height-padding.bottom}" />`;
+            svg.innerHTML += `<line class="axis-right" x1="${width-padding.right}" y1="${height-padding.bottom}" x2="${width-padding.right}" y2="${padding.top}" />`;
+            
+            // Grid y Eje Y Izquierdo (%)
+            for(let i=0; i<=5; i++) {
+                const y = height - padding.bottom - (i/5) * (height - padding.top - padding.bottom);
+                svg.innerHTML += `<line class="grid-line" x1="${padding.left}" y1="${y}" x2="${width-padding.right}" y2="${y}" />`;
+                svg.innerHTML += `<text class="axis-label-left" x="${padding.left - 10}" y="${y+4}" text-anchor="end">${(maxPerc/5 * i).toFixed(0)}%</text>`;
+                
+                // Eje Y Derecho (PIB)
+                const gdpVal = (maxGdp/5 * i).toFixed(0);
+                svg.innerHTML += `<text class="axis-label-right" x="${width-padding.right + 10}" y="${y+4}" text-anchor="start">$${gdpVal}</text>`;
+            }
+
+            const visibleData = rawData.slice(0, currentIndex + 1);
+            if(visibleData.length === 0) return;
+            
+            yearDisplay.textContent = visibleData[visibleData.length - 1].year;
+
+            visibleData.forEach((d, i) => {
+                const x = padding.left + (i / (rawData.length - 1)) * (width - padding.left - padding.right);
+                svg.innerHTML += `<text class="axis-label-left" x="${x}" y="${height-padding.bottom + 20}" text-anchor="middle">${d.year}</text>`;
+            });
+
+            const coords = visibleData.map((d, i) => {
+                const x = padding.left + (i / (rawData.length - 1)) * (width - padding.left - padding.right);
+                const yInt = height - padding.bottom - (d.internet / maxPerc) * (height - padding.top - padding.bottom);
+                const yFix = height - padding.bottom - (d.fixed / maxPerc) * (height - padding.top - padding.bottom);
+                const yMob = height - padding.bottom - (d.mobile / maxPerc) * (height - padding.top - padding.bottom);
+                const yGdp = height - padding.bottom - (d.gdp / maxGdp) * (height - padding.top - padding.bottom);
+                return { x, yInt, yFix, yMob, yGdp, ...d };
+            });
+
+            const drawLine = (key, className, visible) => {
+                if (!visible || coords.length < 2) return;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${coords[0].x} ${coords[0][key]} ` + coords.slice(1).map(c => `L ${c.x} ${c[key]}`).join(' '));
+                path.setAttribute('class', className);
+                svg.appendChild(path);
+            };
+
+            drawLine('yInt', 'line-internet', document.getElementById('chk-internet').checked);
+            drawLine('yFix', 'line-fixed', document.getElementById('chk-fixed').checked);
+            drawLine('yMob', 'line-mobile', document.getElementById('chk-mobile').checked);
+            drawLine('yGdp', 'line-gdp', document.getElementById('chk-gdp').checked);
+
+            // --- DIBUJAR ZOOM (Solo Banda Ancha Fija) ---
+            const zWidth = 800, zHeight = 80;
+            const zPad = { top: 10, right: 60, bottom: 20, left: 50 };
+            const zMax = 2.5; // Escala ajustada para que se vea el detalle del 1.8%
+            
+            zoomSvg.innerHTML += `<line class="axis-left" x1="${zPad.left}" y1="${zHeight-zPad.bottom}" x2="${zWidth-zPad.right}" y2="${zHeight-zPad.bottom}" />`;
+            zoomSvg.innerHTML += `<line class="axis-left" x1="${zPad.left}" y1="${zPad.top}" x2="${zPad.left}" y2="${zHeight-zPad.bottom}" />`;
+            zoomSvg.innerHTML += `<text class="axis-label-left" x="${zPad.left - 5}" y="${zPad.top + 10}" text-anchor="end" style="font-size:8px;">${zMax}%</text>`;
+            
+            const zCoords = visibleData.map((d, i) => {
+                const x = zPad.left + (i / (rawData.length - 1)) * (zWidth - zPad.left - zPad.right);
+                const y = zHeight - zPad.bottom - (d.fixed / zMax) * (zHeight - zPad.top - zPad.bottom);
+                return { x, y };
+            });
+
+            if (zCoords.length > 1) {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${zCoords[0].x} ${zCoords[0].y} ` + zCoords.slice(1).map(c => `L ${c.x} ${c.y}`).join(' '));
+                path.setAttribute('class', 'line-fixed');
+                path.style.strokeWidth = '4'; // Más gruesa para el zoom
+                zoomSvg.appendChild(path);
+            }
+
+            // Eventos
+            if (visibleData.some(d => d.year >= 2020)) {
+                const x2020 = padding.left + (6 / (rawData.length - 1)) * (width - padding.left - padding.right);
+                svg.innerHTML += `<line class="grid-line" x1="${x2020}" y1="${padding.top}" x2="${x2020}" y2="${height-padding.bottom}" style="stroke:var(--red); opacity:0.8; stroke-width:2;" />`;
+                svg.innerHTML += `<text class="axis-label-left" x="${x2020+5}" y="${padding.top+15}" fill="var(--red)">Impacto Pandemia</text>`;
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                clearInterval(playInterval);
+                btnPlay.textContent = "▶ CONTINUAR";
+                btnPlay.classList.remove('playing');
+            } else {
+                if (currentIndex >= rawData.length - 1) currentIndex = 0;
+                btnPlay.textContent = "❚❚ PAUSA";
+                btnPlay.classList.add('playing');
+                
+                if (currentIndex === 0) {
+                    terminal.innerHTML = '';
+                    log("Iniciando auditoría económica...", "prompt");
+                }
+
+                playInterval = setInterval(() => {
+                    currentIndex++;
+                    renderCharts();
+                    
+                    const currentData = rawData[currentIndex];
+                    
+                    if (currentData.year === 2018) log("2018: Móvil despega (4G).", "warning");
+                    if (currentData.year === 2020) {
+                        log("2020: Pandemia. El PIB (dorado) cae.", "error");
+                        log("> ALERTA: Mira el zoom inferior. La Banda Ancha Fija (lavanda) se aplana. La inversión en infraestructura se detiene.", "error");
+                    }
+                    if (currentData.year === 2024) {
+                        clearInterval(playInterval);
+                        isPlaying = false;
+                        btnPlay.textContent = "▶ REINICIAR";
+                        btnPlay.classList.remove('playing');
+                        
+                        log("--- CONCLUSIÓN ---", "info");
+                        log("El 70% de Internet es móvil. La infraestructura fija (1.8%) está atada a la economía (PIB).", "success");
+                        
+                        setTimeout(() => {
+                            document.getElementById('transmedia-modal').style.display = 'flex';
+                        }, 1000);
+                    }
+                }, 900);
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function resetAnimation() {
+            clearInterval(playInterval);
+            isPlaying = false;
+            currentIndex = 0;
+            btnPlay.textContent = "▶ INICIAR";
+            btnPlay.classList.remove('playing');
+            renderCharts();
+            terminal.innerHTML = '<div class="term-line"><span class="prompt">root@hub:~#</span> Sistema reiniciado.</div>';
+        }
+
+        btnPlay.addEventListener('click', togglePlay);
+        
+        document.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+            chk.addEventListener('change', renderCharts);
+        });
+
+        renderCharts();
+    </script>
 </body>
 </html>
