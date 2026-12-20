@@ -193,8 +193,12 @@
             .bar-year { font-size: 0.55rem; bottom: -18px; }
         }
     </style>
+    <link rel="stylesheet" href="assets/css/recorrido.css">
+    <script defer src="assets/js/recorrido.js"></script>
+    <script defer src="assets/js/manipula.js"></script>
 </head>
-<body>
+<body class="con-empieza">
+    <a class="skip-link" href="#empieza">Saltar a «Empieza aquí»</a>
 
     <header class="top-bar">
         <div class="brand">M. <span>DATA MONITOR</span></div>
@@ -202,6 +206,99 @@
             <span>CONEXIÓN ESTABLECIDA</span> <span class="blink">_</span>
         </div>
     </header>
+
+    <!-- Entrada guiada: qué es, qué harás y cuánto toma. El mapa de piezas
+         sigue justo debajo, sin esconderse. -->
+    <section class="empieza" id="empieza" aria-labelledby="empieza-titulo">
+        <div class="empieza-inner">
+            <p class="empieza-kicker">&gt; Empieza aquí · ruta de 60 segundos</p>
+            <h1 id="empieza-titulo">El Margen de lo Posible</h1>
+            <p class="empieza-lede">Un recorrido para aprender a leer una cifra pública —el uso de Internet en Cuba— <strong>sin afirmar más de lo que el indicador mide</strong>. No necesitas saber estadística: solo curiosidad y un minuto para orientarte.</p>
+
+            <ol class="empieza-pasos">
+                <li><strong>Mira la cifra y su límite</strong> (20 segundos): responde el mini-reto de abajo.</li>
+                <li><strong>Explora una pieza</strong> del mapa: cada una es independiente y el orden es solo una sugerencia.</li>
+                <li><strong>Pon a prueba una afirmación</strong> en el <a href="verificador.html">verificador</a> y llévate las cinco preguntas del Árbol de la Duda.</li>
+            </ol>
+
+            <div class="recorrido-progreso">
+                <strong id="recorrido-progreso-texto">Has explorado 0 de 8 piezas.</strong>
+                <div class="recorrido-barra" id="recorrido-barra" role="progressbar" aria-label="Progreso del recorrido" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+                    <div class="recorrido-barra-relleno"></div>
+                </div>
+            </div>
+
+            <ul class="empieza-piezas" aria-label="Piezas del recorrido">
+                <li><a href="laboratorio.html" data-pieza="laboratorio"><span class="pieza-num">01</span> Laboratorio web <span class="pieza-estado"></span></a></li>
+                <li><a href="guia.html" data-pieza="guia"><span class="pieza-num">02</span> Árbol de la Duda <span class="pieza-estado"></span></a></li>
+                <li><a href="archivo.html" data-pieza="archivo"><span class="pieza-num">03</span> Expediente <span class="pieza-estado"></span></a></li>
+                <li><a href="audio.html" data-pieza="audio"><span class="pieza-num">04</span> Microaudio <span class="pieza-estado"></span></a></li>
+                <li><a href="actividad.html" data-pieza="actividad"><span class="pieza-num">05</span> Actividad de aula <span class="pieza-estado"></span></a></li>
+                <li><a href="redes.html" data-pieza="redes"><span class="pieza-num">06</span> Serie social <span class="pieza-estado"></span></a></li>
+                <li><a href="verificador.html" data-pieza="verificador"><span class="pieza-num">07</span> Verificador <span class="pieza-estado"></span></a></li>
+                <li><a href="bitacora.html" data-pieza="bitacora"><span class="pieza-num">Cierre</span> Bitácora <span class="pieza-estado"></span></a></li>
+            </ul>
+            <p class="empieza-nota">Tu progreso se guarda solo en este navegador. El mapa de abajo también enlaza las versiones externas en Canva, Notion y X.</p>
+
+            <div class="empieza-acciones">
+                <a class="recorrido-boton" id="recorrido-continuar" href="laboratorio.html">Empezar el recorrido: Laboratorio web →</a>
+                <button class="recorrido-boton recorrido-boton-secundario" id="recorrido-reiniciar" type="button" hidden>Reiniciar progreso</button>
+            </div>
+            <p class="empieza-nota" id="recorrido-aviso" role="status" aria-live="polite"></p>
+
+            <fieldset class="mini-reto">
+                <legend>Mini-reto · 20 segundos</legend>
+                <p class="mini-reto-pregunta">El indicador de uso de Internet en Cuba pasa de <strong>69,2&nbsp;%</strong> en 2023 a <strong>70,0&nbsp;%</strong> en 2024 (instantánea de trabajo, pendiente de verificación). ¿Qué puedes afirmar?</p>
+                <div class="mini-reto-opciones">
+                    <button class="mini-reto-opcion" type="button" data-reto="calidad" aria-pressed="false">Que la conexión en Cuba es ahora más rápida y de mejor calidad.</button>
+                    <button class="mini-reto-opcion" type="button" data-reto="diferencia" aria-pressed="false">Que el valor del indicador subió 0,8 puntos porcentuales entre 2023 y 2024.</button>
+                    <button class="mini-reto-opcion" type="button" data-reto="causa" aria-pressed="false">Que una política concreta causó la subida.</button>
+                </div>
+                <p class="mini-reto-feedback" id="mini-reto-feedback" role="status" aria-live="polite"></p>
+                <noscript><p class="mini-reto-feedback">Sin JavaScript no hay retroalimentación inmediata, pero puedes resolverlo en el <a href="verificador.html">verificador de afirmaciones</a>.</p></noscript>
+            </fieldset>
+
+            <fieldset class="manipula" id="manipula">
+                <legend>Manipula la afirmación en vivo · 30 segundos</legend>
+                <p class="manipula-intro">Mueve el eje del gráfico y cambia la redacción. Mira al instante qué le pasa a la imagen… y a lo que puedes afirmar.</p>
+                <div class="manipula-grid">
+                    <div class="manipula-grafico">
+                        <svg viewBox="0 0 260 200" role="img" aria-label="Gráfico de barras: uso de Internet en Cuba, 69,2 por ciento en 2023 y 70,0 por ciento en 2024">
+                            <rect id="manipula-barra-2023" x="45" y="66" width="60" height="104" rx="4"></rect>
+                            <rect id="manipula-barra-2024" x="155" y="65" width="60" height="105" rx="4"></rect>
+                            <text x="75" y="58" text-anchor="middle">69,2 %</text>
+                            <text x="185" y="57" text-anchor="middle">70,0 %</text>
+                            <text x="75" y="190" text-anchor="middle">2023</text>
+                            <text x="185" y="190" text-anchor="middle">2024</text>
+                            <line x1="25" y1="170" x2="240" y2="170"></line>
+                        </svg>
+                        <p class="manipula-razon" id="manipula-razon" role="status" aria-live="polite"></p>
+                        <label class="manipula-eje-label" for="manipula-eje">
+                            El eje Y empieza en <strong id="manipula-eje-valor">0 %</strong>
+                            <span>Desliza y exagera: así se manipula un gráfico sin tocar los datos.</span>
+                        </label>
+                        <input id="manipula-eje" type="range" min="0" max="68" step="1" value="0">
+                    </div>
+                    <div class="manipula-controles">
+                        <p class="manipula-pregunta" id="manipula-pregunta">¿Cómo lo contarías?</p>
+                        <div class="manipula-opciones" role="radiogroup" aria-labelledby="manipula-pregunta">
+                            <label><input type="radio" name="manipula-redaccion" value="diferencia" checked> «Subió 0,8 puntos porcentuales»</label>
+                            <label><input type="radio" name="manipula-redaccion" value="porcentaje"> «Subió 0,8 %»</label>
+                            <label><input type="radio" name="manipula-redaccion" value="mejoro"> «Internet mejoró en Cuba»</label>
+                            <label><input type="radio" name="manipula-redaccion" value="diario"> «Cada vez más cubanos usan Internet a diario»</label>
+                        </div>
+                        <p class="manipula-semaforo" id="manipula-semaforo" data-estado="puede" role="status" aria-live="polite"></p>
+                        <div class="manipula-frase">
+                            <p><strong>Lo que sí puedes decir:</strong> El indicador de uso de Internet en Cuba pasó de 69,2&nbsp;% en 2023 a 70,0&nbsp;% en 2024: una diferencia de +0,8 puntos porcentuales (instantánea de trabajo, pendiente de verificación contra la fuente). No mide velocidad, calidad, precio ni frecuencia de uso.</p>
+                            <button class="recorrido-boton" id="manipula-copiar" type="button">Copiar esta frase</button>
+                            <p class="empieza-nota" id="manipula-aviso" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+                </div>
+                <noscript><p class="mini-reto-feedback">Sin JavaScript no puedes manipularlo, pero la frase correcta es la de arriba; pruébala en el <a href="verificador.html">verificador de afirmaciones</a>.</p></noscript>
+            </fieldset>
+        </div>
+    </section>
 
     <main class="dashboard" id="dashboard">
         <svg class="connections" id="svg-conn"></svg>
@@ -213,19 +310,19 @@
             <div class="node-desc">Experimenta con los supuestos. Cambia la métrica y descubre los límites.</div>
         </a>
 
-        <a href="https://canva.link/mzb322kwfjdwlca" target="_blank" class="node node-guia">
+        <a href="https://canva.link/mzb322kwfjdwlca" target="_blank" rel="noopener" class="node node-guia">
             <div class="node-header"><span>PIEZA 02</span><span class="tag">VISUAL</span></div>
             <div class="node-title">Auditar con el Árbol de la Duda (Canva)</div>
             <div class="node-desc">El Árbol de la Duda. Las cinco preguntas para diseccionar un dato.</div>
         </a>
 
-        <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" class="node node-exp">
+        <a href="https://grateful-ulna-c3e.notion.site/Expediente-Cl-nico-El-70-de-Internet-en-Cuba-42de30855e0d8038b1a0e6993c8720e8" target="_blank" rel="noopener" class="node node-exp">
             <div class="node-header"><span>PIEZA 03</span><span class="tag">DOCUMENTAL</span></div>
             <div class="node-title">Expediente (Notion)</div>
             <div class="node-desc">El análisis profundo. Fuentes, cálculo, interpretación y límites.</div>
         </a>
 
-        <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" class="node node-audio">
+        <a href="https://x.com/jenetan9w9i/status/2129063061587644755" target="_blank" rel="noopener" class="node node-audio">
             <div class="node-header"><span>PIEZA 04</span><span class="tag">SOCIAL</span></div>
             <div class="node-title">Hilo en X</div>
             <div class="node-desc">La discusión social. El caso práctico de auditoría en tiempo real.</div>
