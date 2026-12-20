@@ -1,5 +1,7 @@
 # El Margen de lo Posible
 
+**Autora:** Jenedy
+
 Producto comunicativo transmedia de ciencia de datos para aprender a interpretar cifras públicas sobre el uso de Internet en Cuba sin afirmar más de lo que mide el indicador.
 
 ## Un universo, varias ventanas
@@ -27,6 +29,19 @@ La portada organiza el mapa, no es un paso obligatorio. El laboratorio profundiz
 
 Las cifras se presentan como **instantánea de trabajo pendiente de verificación directa contra la API oficial**. No deben describirse como una tendencia, una causa o una medida de calidad, velocidad, precio, frecuencia o desigualdad de acceso.
 
+El registro completo de la fuente está en [`FUENTES.md`](FUENTES.md) y el método en [`METODOLOGIA.md`](METODOLOGIA.md). Los datos están en `data/indicador-internet-cuba.csv`.
+
+## Estructura
+
+- `index.html` — portada y mapa de piezas.
+- `laboratorio.html`, `simulador.html`, `matriz.html`, `archivo.html` — exploración de la evidencia.
+- `actividad.html`, `guia.html` — experiencia de aula.
+- `audio.html` — microaudio con transcripción.
+- `redes.html` — serie social.
+- `bitacora.html` — lectura editorial ampliada.
+- `assets/` — CSS, JavaScript e imágenes.
+- `data/` — CSV del indicador y dataset sintético de práctica.
+
 ## Ejecutar
 
 ```bash
@@ -35,15 +50,9 @@ python3 -m http.server 4173
 
 Abrir <http://localhost:4173/>.
 
-## Verificar
+## Verificación
 
-```bash
-python3 scripts/reproducir.py
-python3 scripts/reproducir.py --verificar-fuente
-python3 -m unittest discover -s tests -v
-```
-
-La verificación externa no modifica el CSV ni reemplaza valores automáticamente.
+> Nota de mantenimiento: una versión anterior de este README citaba comandos de verificación (`scripts/reproducir.py`, pruebas en `tests/`) que **no están incluidos en este repositorio**. Hasta que esos scripts se añadan, la verificación de la fuente se hace consultando directamente la página y la API del indicador enlazadas en [`FUENTES.md`](FUENTES.md), sin modificar el CSV automáticamente.
 
 ## Límites de producción
 
