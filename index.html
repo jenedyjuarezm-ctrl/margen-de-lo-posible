@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="El Margen de lo Posible: producto transmedia de ciencia de datos para interpretar la cifra de uso de Internet en Cuba (indicador IT.NET.USER.ZS; 69,2 % en 2023 y 70,0 % en 2024, instantánea pendiente de verificación) sin afirmar más de lo que mide el indicador.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CU">
+    <meta property="og:title" content="El Margen de lo Posible">
+    <meta property="og:description" content="¿Qué podemos afirmar —y qué queda fuera— cuando una cifra resume el uso de Internet en Cuba? Laboratorio, Árbol de la Duda, verificador de afirmaciones y más piezas sobre el indicador IT.NET.USER.ZS.">
+    <meta property="og:image" content="assets/img/arbol-contexto.svg">
+    <meta property="og:image:alt" content="Árbol de la Duda: cinco preguntas antes de convertir una cifra en conclusión">
     <title>El Margen de lo Posible | Data Stream Monitor</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -150,6 +157,8 @@
         .tag { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; }
 
         /* Posicionamiento de nodos */
+        .node-verificador { width: 100%; max-width: 700px; color: var(--blue); }
+        .node-verificador:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
         .node-lab { grid-column: 1; grid-row: 1; color: var(--green); align-self: start; }
         .node-guia { grid-column: 3; grid-row: 1; color: var(--gold); align-self: start; }
         .node-exp { grid-column: 1; grid-row: 3; color: var(--pink); align-self: end; }
@@ -235,6 +244,12 @@
             <div class="terminal-console" id="console">
                 <div class="log-line"><span class="prompt">root@auditor:~#</span> ./analyze_data.sh --source=worldbank --country=CU</div>
             </div>
+
+            <a href="verificador.html" class="node node-verificador">
+                <div class="node-header"><span>PIEZA 07</span><span class="tag">AUDITORÍA</span></div>
+                <div class="node-title">Verificador de afirmaciones</div>
+                <div class="node-desc">Escribe una afirmación, pásala por el Árbol de la Duda y mira cómo un eje truncado exagera el mismo dato.</div>
+            </a>
         </div>
     </main>
 

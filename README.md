@@ -15,6 +15,7 @@ La pregunta que atraviesa el proyecto es: **¿qué podemos afirmar —y qué que
 5. **Experiencia de aula:** dinámica participativa para poner a prueba afirmaciones y proponer preguntas.
 6. **Serie social:** tarjetas textuales listas para compartir que invitan a continuar el recorrido.
 7. **Bitácora:** una lectura editorial ampliada que conecta las piezas sin repetirlas.
+8. **Verificador de afirmaciones:** escribe una afirmación sobre el indicador, respóndela con las cinco preguntas del Árbol de la Duda y genera una ficha copiable e imprimible (qué se puede afirmar, qué no y qué falta). Incluye el simulador de manipulación: el mismo dato 69,2 → 70,0 con eje Y truncado frente a eje completo 0-100, etiquetado como demostración de cómo se exagera visualmente.
 
 La portada organiza el mapa, no es un paso obligatorio. El laboratorio profundiza en la evidencia; la infografía puede difundirse y extraerse como recurso independiente; la actividad invita a la participación. No hay finales bloqueados ni una secuencia obligatoria. Las piezas no inventan datos, testimonios ni extensiones paralelas de la realidad: la diversidad está en el formato, la perspectiva y la acción propuesta, no en alterar los hechos.
 
@@ -39,8 +40,11 @@ El registro completo de la fuente está en [`FUENTES.md`](FUENTES.md) y el méto
 - `audio.html` — microaudio con transcripción.
 - `redes.html` — serie social.
 - `bitacora.html` — lectura editorial ampliada.
+- `verificador.html` — verificador de afirmaciones con el Árbol de la Duda, ficha copiable/imprimible y simulador de manipulación visual (eje truncado frente a eje 0-100).
 - `assets/` — CSS, JavaScript e imágenes.
 - `data/` — CSV del indicador y dataset sintético de práctica.
+- `scripts/reproducir.py` — validación local del CSV y contraste opcional con la API (solo lectura).
+- `tests/` — pruebas `unittest` sin red.
 
 ## Ejecutar
 
@@ -52,7 +56,20 @@ Abrir <http://localhost:4173/>.
 
 ## Verificación
 
-> Nota de mantenimiento: una versión anterior de este README citaba comandos de verificación (`scripts/reproducir.py`, pruebas en `tests/`) que **no están incluidos en este repositorio**. Hasta que esos scripts se añadan, la verificación de la fuente se hace consultando directamente la página y la API del indicador enlazadas en [`FUENTES.md`](FUENTES.md), sin modificar el CSV automáticamente.
+Validar la coherencia local del CSV (años 2023/2024, código `IT.NET.USER.ZS`, valores 69,2/70,0 y diferencia de +0,8 puntos porcentuales), sin red:
+
+```bash
+python3 scripts/reproducir.py
+python3 -m unittest discover -s tests -v
+```
+
+Esto **no** confirma la cifra contra la fuente: los valores siguen siendo una instantánea de trabajo pendiente de verificación directa. Para contrastarla con la API del Banco Mundial citada en [`FUENTES.md`](FUENTES.md) —solo lectura, nunca sobrescribe el CSV—:
+
+```bash
+python3 scripts/reproducir.py --verificar-fuente
+```
+
+Códigos de salida de `scripts/reproducir.py`: `0` CSV válido (y la API coincide, si se consultó); `1` CSV inválido; `2` la API no respondió o devolvió algo inesperado (la cifra **no** quedó verificada); `3` la API respondió pero difiere del CSV o faltan años. Si la API difiere, la actualización del CSV, de `FUENTES.md` y de las piezas es manual y debe registrar la fecha de consulta.
 
 ## Límites de producción
 
